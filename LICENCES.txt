@@ -1,0 +1,10 @@
+Toolbox LE CED - éléments d'autres auteurs
+
+pypixelcolor (lucagoc), bleak, dbus-fast, crccheck : licence MIT. Textes complets dans l'outil iPixel DMD (LICENCES.txt).
+Police Press Start 2P (CodeMan38) : SIL Open Font License 1.1. Texte complet dans les outils iPixel DMD et RADIOS 80.
+Navigateur Chromium : non fourni, téléchargé depuis Flathub par RADIOS 80.
+Image ISO contient des programmes libres repris sans modification des paquets Ubuntu 24.04 : xorriso, libburn, libisofs, libisoburn, extlinux et isolinux (Syslinux), GRUB, busybox, readline, sous licence GPL v2 ou v3 ; zlib, libacl (LGPL), ncurses. Sources : https://packages.ubuntu.com/noble (bouton « source » de chaque paquet).
+Neon Room : licence Creative Commons BY-NC-SA 4.0 (partage libre avec les crédits, sans usage commercial). Logos et photos des machines : es-theme-carbon (Fabrice Caruso, d'après Rookervik), ckau-book (CkauNui), art-book-next (Anthony Caccese), retouchés. Les marques appartiennent à leurs propriétaires.
+Polices Rajdhani et Michroma (Neon Room, Jukebox) : SIL Open Font License 1.1.
+Jukebox : clips lus par le lecteur officiel de YouTube, dans Chromium.
+QR Code Generator for JavaScript (Kazuhiko Arase), dans le Jukebox : licence MIT.

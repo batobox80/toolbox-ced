@@ -1,0 +1,45 @@
+# Toolbox LE CED
+
+Sept outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur un PC avec Batocera 43.1.
+
+## Installer
+
+Dans Batocera, ouvre F1, Applications, Xterm (ou connecte-toi en SSH depuis un PC), et colle cette ligne :
+
+```
+curl -L https://raw.githubusercontent.com/batobox80/toolbox-ced/main/install.sh | bash
+```
+
+La Toolbox s'ouvre toute seule sur l'écran. Choisis **Tout installer**, ou coche seulement ce que tu veux. Ensuite, elle reste dans **Ports**.
+
+Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\roms\ports`, mets à jour la liste des jeux, puis ouvre Ports.
+
+## Les outils
+
+| | |
+|---|---|
+| ![](images/ipixel-dmd.png) | **iPixel DMD** : un panneau LED iPixel (Bluetooth) affiche le nom, la vidéo et le logo du jeu, un visualiseur de son ou une copie de l'écran. Testé sur un panneau 96x16. |
+| ![](images/radios-80.png) | **RADIOS 80** : 41 radios au choix dans une console : années 80, synthwave, WSQK et GTA. PC 64 bits et Internet nécessaires ; le navigateur Chromium est téléchargé la première fois. |
+| ![](images/partitions.png) | **Partitions** : contrôle la partition des jeux et la répare si besoin. Copie tes sauvegardes ailleurs avant de réparer, et ne coupe jamais le courant pendant l'opération. |
+| ![](images/collection.png) | **Collection** : regroupe les roms, médias et scraps de plusieurs Batocera sur un disque USB ou réseau, sans rien effacer. |
+| ![](images/image-iso.png) | **Image ISO** : fabrique une image d'installation de ta Batocera (système, réglages, outils, thème, bios, sans les jeux), à poser sur une clef Ventoy. |
+| ![](images/jukebox.png) | **Jukebox** : les clips YouTube en plein écran, à la manette, dans une console à part. 17 styles prêts à écouter, et tes playlists ajoutées avec ton téléphone. PC 64 bits, Internet et Chromium nécessaires. |
+| ![](images/neon-room.png) | **Neon Room** : un thème au néon violet, avec la place libre sur la carte SD et un boîtier RADIO qui lance RADIOS 80. Écrans 16/9, 5/4 et 4/3. |
+
+Chaque fichier téléchargé est contrôlé avant d'être installé. Quand un outil change, la Toolbox propose la mise à jour.
+
+## Désinstaller
+
+iPixel DMD, RADIOS 80, Jukebox et Neon Room : ouvre l'outil, puis Désinstaller. Ensuite, supprime le fichier de l'outil dans `ports`.
+
+## Crédits
+
+- Radios GTA : [gtamusic.fun](https://gtamusic.fun), par shrikar, avec son accord.
+- WSQK : [wsqkfm.com](https://www.wsqkfm.com) et [wsqk.online](https://wsqk.online), stations de fans.
+- Autres radios : [80s80s](https://www.80s80s.de), [Hotmix](https://hotmixradio.fr), [Nostalgie](https://www.nostalgie.fr), [181.fm](https://www.181.fm), [SomaFM](https://somafm.com), [Nightride FM](https://nightride.fm). Le son vient directement d'elles.
+- Jukebox : les clips sont lus par le lecteur officiel de YouTube, rien n'est téléchargé ni enregistré.
+- Neon Room : logos et photos des machines d'après [es-theme-carbon](https://github.com/fabricecaruso/es-theme-carbon) (Fabrice Caruso, d'après Rookervik), [ckau-book](https://github.com/CkauNui/ckau-book) (CkauNui) et [art-book-next](https://github.com/anthonycaccese/art-book-next-es-de) (Anthony Caccese), retouchés. Thème partagé sous licence CC BY-NC-SA. <sub>Décor créé avec une IA.</sub>
+- Bibliothèques et polices : voir `LICENCES.txt`.
+- Réalisé avec l'aide de Claude.
+
+Aucun lien avec Batocera, les radios citées, YouTube, Netflix, Rockstar Games, Take-Two Interactive ou le fabricant des panneaux iPixel. Le dépôt ne contient aucun jeu, aucune vidéo et aucune musique.

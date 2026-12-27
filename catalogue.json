@@ -1,0 +1,168 @@
+{
+  "toolbox": {
+    "id": "toolbox",
+    "nom": "Toolbox LE CED",
+    "version": "1.2",
+    "notes": [
+      "Deux nouveautés : le Jukebox et le thème Neon Room.",
+      "Un seul bouton pour tout installer ou tout mettre à jour.",
+      "Les nouveautés de chaque outil, avant de l'installer."
+    ],
+    "fichier": "Toolbox.sh",
+    "image": "images/toolbox.png",
+    "cadrage": 0,
+    "court": "Nouvelle version",
+    "texte": "Une nouvelle version de la Toolbox est disponible.",
+    "infos": "Conseillé",
+    "suite": "",
+    "taille": 28306,
+    "empreinte": "46d873c81aef2da47ee41655443e35b305f737e3ba1e1828203fc6b941d95b01"
+  },
+  "outils": [
+    {
+      "id": "ipixel-dmd",
+      "nom": "iPixel DMD",
+      "version": "2.0",
+      "fichier": "iPixel DMD.sh",
+      "image": "images/ipixel-dmd.png",
+      "cadrage": 0,
+      "court": "Panneau LED en écran DMD",
+      "texte": "Le nom, la vidéo et le logo du jeu sur un panneau LED iPixel, avec visualiseur de son et copie de l'écran.",
+      "infos": "454 Ko  ·  Bluetooth nécessaire",
+      "suite": "Ouvre-le pour choisir ton panneau.",
+      "auto": true,
+      "notes": [
+        "Des profils tout prêts : Simple, Arcade ou Complet.",
+        "Réglages rangés par thème.",
+        "Nom du jeu en dégradé pendant la partie.",
+        "Mode nuit : le panneau baisse sa lumière le soir.",
+        "Mise à jour possible même si le panneau est éteint."
+      ],
+      "taille": 464712,
+      "empreinte": "e0028fa2437ed479983041bb10e6a7afda5f8782387baea31ab128ff78b64835"
+    },
+    {
+      "id": "radios-80",
+      "nom": "RADIOS 80",
+      "version": "1.4",
+      "fichier": "RADIOS 80.sh",
+      "image": "images/radios-80.png",
+      "cadrage": 0.6,
+      "court": "41 radios au choix, en console",
+      "texte": "Coche tes radios : années 80, synthwave, WSQK de Stranger Things par des fans, et GTA par shrikar (gtamusic.fun).",
+      "infos": "721 Ko  ·  Internet, puis Chromium à télécharger",
+      "suite": "Ouvre-le pour choisir tes radios.",
+      "pc64": true,
+      "auto": true,
+      "notes": [
+        "Installation corrigée quand Flathub est présent deux fois.",
+        "Écoute un extrait avant de cocher une radio.",
+        "Volume avec L2 et R2.",
+        "« Dernière radio écoutée » en tête de liste.",
+        "Un rappel si tu quittes sans appliquer tes choix."
+      ],
+      "taille": 738671,
+      "empreinte": "dde2bd43bd806270f8ba70dd3684d9d4d52e26e80c6c8dcad61022d64916149c"
+    },
+    {
+      "id": "partitions",
+      "nom": "Partitions",
+      "version": "1.2",
+      "fichier": "Partitions.sh",
+      "image": "images/partitions.png",
+      "cadrage": 0,
+      "court": "Contrôle et réparation du disque",
+      "texte": "Vérifie la partition des jeux et la répare si besoin, avec l'avancement à l'écran.",
+      "infos": "43 Ko  ·  Sauvegarde tes parties avant de réparer",
+      "suite": "L'analyse ne modifie rien.",
+      "notes": [
+        "Un verdict clair dès l'ouverture : tout va bien, à contrôler ou à réparer.",
+        "Les anciennes erreurs déjà réglées ne bloquent plus la réparation.",
+        "Réparation plus sûre en cas d'arrêt imprévu."
+      ],
+      "taille": 44085,
+      "empreinte": "c64759223703281b77c2b593e7a91e3f6157bbad373f61fd938ffe886502bb34"
+    },
+    {
+      "id": "collection",
+      "nom": "Collection",
+      "version": "1.7",
+      "fichier": "Collection.sh",
+      "image": "images/collection.png",
+      "cadrage": 0,
+      "court": "Sauvegarde et regroupement des jeux",
+      "texte": "Regroupe roms, médias et scraps de plusieurs Batocera sur un disque USB ou réseau.",
+      "infos": "91 Ko  ·  Disque USB ou réseau",
+      "suite": "Ouvre-le pour choisir ton disque.",
+      "notes": [
+        "Recherche des doublons, mis de côté sans rien effacer.",
+        "Un rappel si ta dernière sauvegarde a plus de 30 jours.",
+        "Copie allégée pour les milliers de petites images.",
+        "Plus de fausses erreurs quand le réseau coupe."
+      ],
+      "taille": 92716,
+      "empreinte": "7400ff67e6a51a662bf25b37c0a1d086160bbedc22eb90930a764fb4c6ee01e7"
+    },
+    {
+      "id": "image-iso",
+      "nom": "Image ISO",
+      "version": "1.0",
+      "fichier": "Image ISO.sh",
+      "image": "images/image-iso.png",
+      "cadrage": 0,
+      "court": "Ta Batocera sur une clef Ventoy",
+      "texte": "Fabrique une image d'installation de ta Batocera : système, réglages, outils, thème et bios, sans les jeux.",
+      "infos": "3188 Ko  ·  Disque USB ou réseau, plus de 4 Go",
+      "suite": "Ouvre-le pour choisir le disque et le contenu.",
+      "pc64": true,
+      "notes": [
+        "Démarre en BIOS et en UEFI.",
+        "Adresse réseau automatique, mots de passe retirés par défaut.",
+        "Contrôle toute l'image avant d'effacer un disque."
+      ],
+      "taille": 3264380,
+      "empreinte": "e85cc2bf6a5a9ed1f7dc91089d9b7c7e8d64109911a1b6291c7cdb3c140cb86d"
+    },
+    {
+      "id": "jukebox",
+      "nom": "Jukebox",
+      "version": "1.0",
+      "fichier": "Jukebox.sh",
+      "image": "images/jukebox.png",
+      "cadrage": 0.2,
+      "court": "Les clips YouTube à la manette",
+      "texte": "Un jukebox en plein écran : 17 styles de musique prêts à écouter, et tes playlists YouTube ajoutées avec ton téléphone.",
+      "infos": "1558 Ko  ·  Internet, puis Chromium à télécharger",
+      "suite": "Sa console apparaît dans le menu quand tu quittes.",
+      "pc64": true,
+      "direct": true,
+      "attente": "Installation, plusieurs minutes…",
+      "notes": [
+        "Première version publique."
+      ],
+      "taille": 1595431,
+      "empreinte": "4c217a1b3580dbabd7425e23edba307a79f7ae50e6a016a4559467920694d514"
+    },
+    {
+      "id": "neon-room",
+      "nom": "Neon Room",
+      "version": "1.1",
+      "fichier": "Neon Room.sh",
+      "image": "images/neon-room.png",
+      "cadrage": 0,
+      "court": "Thème au néon violet",
+      "texte": "Un thème au néon : la machine choisie dans l'enseigne, la place libre sur la carte SD, et un boîtier RADIO qui lance RADIOS 80.",
+      "infos": "14349 Ko  ·  Écrans 16/9, 5/4 et 4/3",
+      "suite": "Choisis-le dans Start > Réglages interface utilisateur > Thème.",
+      "direct": true,
+      "attente": "Installation du thème…",
+      "notes": [
+        "Première version publique.",
+        "Le boîtier RADIO se choisit comme une console, avec la croix vers le bas."
+      ],
+      "taille": 14693285,
+      "empreinte": "82179be701e906940f7ebb2aae084a8d038e09909c071ddbf3a38363d2e75c28",
+      "morceaux": 5
+    }
+  ]
+}
