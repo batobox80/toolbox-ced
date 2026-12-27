@@ -20,7 +20,7 @@ main() {
     mkdir -p "$PORTS" && cp "$T/t.sh" "$F.nouveau" && chmod +x "$F.nouveau" && mv "$F.nouveau" "$F" || non "Écriture impossible dans $PORTS."
     rm -rf "$T"
     ok "Ajoutée dans Ports"
-    if [ -z "$T_RACINE" ] && ! pgrep -f emulatorlauncher >/dev/null; then curl -s -m 60 http://localhost:1234/reloadgames >/dev/null && ok "Liste des jeux mise à jour"
+    if [ -z "$T_RACINE" ] && ! pgrep -f bin/[e]mulatorlauncher >/dev/null; then curl -s -m 60 http://localhost:1234/reloadgames >/dev/null && ok "Liste des jeux mise à jour"
         sleep 2; curl -s -m 8 --data-raw "$F" http://localhost:1234/launch >/dev/null && ok "Ouverture sur l'écran de la Batocera"
     fi
     printf '\nSi rien ne s\'"'"'ouvre : Ports, puis « Toolbox LE CED ».\n'

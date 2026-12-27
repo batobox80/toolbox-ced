@@ -1,6 +1,6 @@
 # Toolbox LE CED
 
-Sept outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur un PC avec Batocera 43.1.
+Huit outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur un PC avec Batocera 43.1.
 
 ## Installer
 
@@ -25,8 +25,20 @@ Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\rom
 | ![](images/image-iso.png) | **Image ISO** : fabrique une image d'installation de ta Batocera (système, réglages, outils, thème, bios, sans les jeux), à poser sur une clef Ventoy. |
 | ![](images/jukebox.png) | **Jukebox** : les clips YouTube en plein écran, à la manette, dans une console à part. 17 styles prêts à écouter, et tes playlists ajoutées avec ton téléphone. PC 64 bits, Internet et Chromium nécessaires. |
 | ![](images/neon-room.png) | **Neon Room** : un thème au néon violet, avec la place libre sur la carte SD et un boîtier RADIO qui lance RADIOS 80. Écrans 16/9, 5/4 et 4/3. |
+| ![](images/ajout-manettes-switch.png) | **Ajout manettes Switch** : appaire en Bluetooth les manettes Nintendo Switch, officielles ou compatibles. |
 
 Chaque fichier téléchargé est contrôlé avant d'être installé. Quand un outil change, la Toolbox propose la mise à jour.
+
+## Ajouter une manette Switch
+
+1. Éteins ta console Switch, ou éloigne-la.
+2. Ouvre **Ports**, puis **Ajout manettes Switch**.
+3. Sur la manette, garde le petit bouton **SYNC** appuyé 3 à 5 secondes (en haut, près de la prise USB). S'il n'y en a pas : **Y + HOME**.
+4. Quand les lumières défilent, attends le message « Manette connectée ». Une seule manette à la fois.
+
+Pourquoi un outil : ces manettes vérifient le nom Bluetooth de la machine et se déconnectent s'il ne contient pas « Nintendo ». L'outil donne à Batocera le nom « Nintendo Batocera », comme les développeurs de Batocera l'ont fait eux-mêmes dans [cette correction](https://github.com/batocera-linux/batocera.linux/pull/16199). Pendant la recherche, le panneau iPixel est mis en pause, puis relancé. Certaines copies se présentent comme une manette PS4 (« Wireless Controller ») et envoient une fiche Bluetooth qui n'est pas celle d'une manette : l'outil range la bonne fiche à la place. Testé avec des manettes Gamory.
+
+Pour l'enlever : `batocera-services disable manettes_switch`, puis `bluetoothctl system-alias Batocera`.
 
 ## Désinstaller
 

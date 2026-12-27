@@ -2,8 +2,10 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "1.2",
+    "version": "1.3",
     "notes": [
+      "Nouvel outil : Ajout manettes Switch.",
+      "La liste des jeux se met à jour tout de suite en quittant.",
       "Deux nouveautés : le Jukebox et le thème Neon Room.",
       "Un seul bouton pour tout installer ou tout mettre à jour.",
       "Les nouveautés de chaque outil, avant de l'installer."
@@ -15,8 +17,8 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 28306,
-    "empreinte": "46d873c81aef2da47ee41655443e35b305f737e3ba1e1828203fc6b941d95b01"
+    "taille": 28312,
+    "empreinte": "b4826cedeaf6b7dc5a50d1a34346b285c915cfe8037493b7179126f14099c3e0"
   },
   "outils": [
     {
@@ -44,7 +46,7 @@
     {
       "id": "radios-80",
       "nom": "RADIOS 80",
-      "version": "1.4",
+      "version": "1.5",
       "fichier": "RADIOS 80.sh",
       "image": "images/radios-80.png",
       "cadrage": 0.6,
@@ -55,14 +57,15 @@
       "pc64": true,
       "auto": true,
       "notes": [
+        "La console apparaît tout de suite en quittant l'outil.",
         "Installation corrigée quand Flathub est présent deux fois.",
         "Écoute un extrait avant de cocher une radio.",
         "Volume avec L2 et R2.",
         "« Dernière radio écoutée » en tête de liste.",
         "Un rappel si tu quittes sans appliquer tes choix."
       ],
-      "taille": 738671,
-      "empreinte": "dde2bd43bd806270f8ba70dd3684d9d4d52e26e80c6c8dcad61022d64916149c"
+      "taille": 738715,
+      "empreinte": "50c7122e17c04418166f674800f858d2b6ff3530fcaaabfddc78983d0d34807f"
     },
     {
       "id": "partitions",
@@ -126,7 +129,7 @@
     {
       "id": "jukebox",
       "nom": "Jukebox",
-      "version": "1.0",
+      "version": "1.1",
       "fichier": "Jukebox.sh",
       "image": "images/jukebox.png",
       "cadrage": 0.2,
@@ -138,31 +141,50 @@
       "direct": true,
       "attente": "Installation, plusieurs minutes…",
       "notes": [
-        "Première version publique."
+        "La console apparaît tout de suite en quittant l'outil."
       ],
-      "taille": 1595431,
-      "empreinte": "4c217a1b3580dbabd7425e23edba307a79f7ae50e6a016a4559467920694d514"
+      "taille": 1595443,
+      "empreinte": "cf6d88c617aa238e328a3ef8714655cedcebec1ad29065ff101aebbab22f2ca2"
     },
     {
       "id": "neon-room",
       "nom": "Neon Room",
-      "version": "1.1",
+      "version": "1.2",
       "fichier": "Neon Room.sh",
       "image": "images/neon-room.png",
       "cadrage": 0,
       "court": "Thème au néon violet",
       "texte": "Un thème au néon : la machine choisie dans l'enseigne, la place libre sur la carte SD, et un boîtier RADIO qui lance RADIOS 80.",
-      "infos": "14349 Ko  ·  Écrans 16/9, 5/4 et 4/3",
+      "infos": "14348 Ko  ·  Écrans 16/9, 5/4 et 4/3",
       "suite": "Choisis-le dans Start > Réglages interface utilisateur > Thème.",
       "direct": true,
       "attente": "Installation du thème…",
       "notes": [
-        "Première version publique.",
+        "Le boîtier RADIO répond tout de suite après une installation.",
         "Le boîtier RADIO se choisit comme une console, avec la croix vers le bas."
       ],
-      "taille": 14693285,
-      "empreinte": "82179be701e906940f7ebb2aae084a8d038e09909c071ddbf3a38363d2e75c28",
+      "taille": 14692273,
+      "empreinte": "a81ee43e4ed3b69d9a5c99f786c99355f9732e4d1ded7e18a300cf289122f1f6",
       "morceaux": 5
+    },
+    {
+      "id": "ajout-manettes-switch",
+      "nom": "Ajout manettes Switch",
+      "version": "1.1",
+      "fichier": "Ajout manettes Switch.sh",
+      "image": "images/ajout-manettes-switch.png",
+      "cadrage": 0,
+      "court": "Manettes Switch en Bluetooth",
+      "texte": "Appaire les manettes Nintendo Switch, officielles ou compatibles, que Batocera ne trouve pas ou perd aussitôt.",
+      "infos": "18 Ko  ·  Bluetooth nécessaire",
+      "suite": "Ouvre-le pour ajouter une manette.",
+      "direct": true,
+      "attente": "Installation…",
+      "notes": [
+        "Accepte aussi les manettes qui se présentent comme une manette PS4 (Wireless Controller)."
+      ],
+      "taille": 18221,
+      "empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f"
     }
   ]
 }

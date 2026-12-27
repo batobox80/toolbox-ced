@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 1.2 (Modif 056) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 1.3 (Modif 059) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -7,11 +7,11 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0")
 tail -n "+$N" "$0" > "$D/toolbox.py.tmp" && mv "$D/toolbox.py.tmp" "$D/toolbox.py"
 exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 #__PYTHON__
-# Toolbox LE CED pour Batocera - Modif 056 : installe et met a jour les outils publies sur GitHub
+# Toolbox LE CED pour Batocera - Modif 059 : installe et met a jour les outils publies sur GitHub
 import hashlib, json, os, re, subprocess, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '1.2'
+VERSION = '1.3'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 RACINE = E('T_RACINE', '/userdata'); PORTS = RACINE + '/roms/ports'; D = RACINE + '/system/toolbox-ced'
@@ -99,7 +99,7 @@ def panneau(pct, fin='marche'):
     except OSError: pass
 
 
-RECHARGE = r'''sleep 3; for _ in $(seq 60); do pgrep -f emulatorlauncher >/dev/null || break; sleep 2; done
+RECHARGE = r'''sleep 3; for _ in $(seq 60); do pgrep -f bin/[e]mulatorlauncher >/dev/null || break; sleep 2; done
 curl -s -m 60 http://localhost:1234/reloadgames'''
 
 
