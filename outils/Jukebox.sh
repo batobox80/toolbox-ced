@@ -1,5 +1,5 @@
 #!/bin/bash
-# Jukebox pour Batocera 1.0 (Modif 056)
+# Jukebox pour Batocera 1.1 (Modif 056)
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D="${T_RACINE:-/userdata}/system/.installe-jukebox"; rm -rf "$D"; mkdir -p "$D" "${T_RACINE:-/userdata}/system/logs"
@@ -9,10 +9,10 @@ tail -n "+$((A+1))" "$0" | tar xJ -C "$D" || { rm -rf "$D"; exit 1; }
 python3 "$D/outil.py" "$@" > "${T_RACINE:-/userdata}/system/logs/jukebox-installation.log" 2>&1; R=$?
 rm -rf "$D"; exit $R
 #__PYTHON__
-# Jukebox pour Batocera 1.0 (Modif 056) - installe ou retire l'outil, avec un ecran a la manette
+# Jukebox pour Batocera 1.1 (Modif 056) - installe ou retire l'outil, avec un ecran a la manette
 import json, os, py_compile, re, shutil, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
-VERSION = '1.0'; NOM = 'Jukebox'; ID = 'jukebox'
+VERSION = '1.1'; NOM = 'Jukebox'; ID = 'jukebox'
 E = os.environ.get; RACINE = E('T_RACINE', '/userdata'); ESSAI = E('T_RACINE') is not None; ICI = os.path.dirname(os.path.abspath(__file__)); ES = RACINE + '/system/configs/emulationstation'; APP = 'org.chromium.Chromium'
 
 
@@ -109,11 +109,11 @@ def retirer(suivi):
     return 'Le jukebox est retiré. Le navigateur Chromium reste, il peut servir à RADIOS 80.'
 
 
-RECHARGE = r'''sleep 4; for _ in $(seq 60); do pgrep -f emulatorlauncher >/dev/null || break; sleep 2; done
+RECHARGE = r'''sleep 4; for _ in $(seq 60); do pgrep -f bin/[e]mulatorlauncher >/dev/null || break; sleep 2; done
 curl -s -m 60 http://localhost:1234/reloadgames; sleep 12; [ "$1" = jukebox ] || exit 0
 curl -s -m 10 http://localhost:1234/systems | grep -q '"jukebox"' && LA=1 || LA=0
 [ -e /userdata/system/configs/emulationstation/es_systems_jukebox.cfg ] && VEUT=1 || VEUT=0
-pgrep -f emulatorlauncher >/dev/null || [ $LA = $VEUT ] || batocera-es-swissknife --restart'''
+pgrep -f bin/[e]mulatorlauncher >/dev/null || [ $LA = $VEUT ] || batocera-es-swissknife --restart'''
 
 
 def recharger():
