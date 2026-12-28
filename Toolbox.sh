@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 1.7 (Modif 076) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 1.8 (Modif 084) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -7,11 +7,11 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0")
 tail -n "+$N" "$0" > "$D/toolbox.py.tmp" && mv "$D/toolbox.py.tmp" "$D/toolbox.py"
 exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 #__PYTHON__
-# Toolbox LE CED pour Batocera - Modif 076 : installe et met a jour les outils publies sur GitHub
+# Toolbox LE CED pour Batocera - Modif 077 : installe et met a jour les outils publies sur GitHub
 import hashlib, json, os, re, shutil, signal, subprocess, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '1.7'
+VERSION = '1.8'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 SORTIES = E('TOOLBOX_SORTIES', '' if E('TOOLBOX_BASE') else 'https://github.com/batobox80/toolbox-ced/releases/download')   # GitHub y compte les telechargements, sans rien savoir des gens
@@ -133,7 +133,7 @@ def fiche(o, image):
     except (OSError, ET.ParseError): return   # liste illisible : on n'y touche pas
     g = next((g for g in R.findall('game') if g.findtext('path') == k), None)
     if g is None: g = ET.SubElement(R, 'game'); ET.SubElement(g, 'path').text = k
-    V = {'name': o['nom'], 'desc': o['texte']}
+    V = {'name': o['nom'], 'desc': o.get('desc') or o['texte']}
     if image: os.makedirs(PORTS + '/images', exist_ok=True); V['image'] = './images/toolbox-ced-%s.png' % o['id']; poser(PORTS + V['image'][1:], image); os.chmod(PORTS + V['image'][1:], 0o644)
     for t, v in V.items():
         x = g.find(t)

@@ -1,6 +1,6 @@
 # Toolbox LE CED
 
-Neuf outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
+Dix outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
 
 ## Installer
 
@@ -26,9 +26,27 @@ Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\rom
 | ![](images/image-iso.png) | **Image ISO** : fabrique une image d'installation de ta Batocera (système, réglages, outils, thème, bios, sans les jeux), à poser sur une clef Ventoy. |
 | ![](images/jukebox.png) | **Jukebox** : les clips YouTube en plein écran, à la manette, dans une console à part. 17 styles prêts à écouter, et tes playlists ajoutées avec ton téléphone. PC 64 bits, Internet et Chromium nécessaires. |
 | ![](images/neon-room.png) | **Neon Room** : un thème au néon violet, avec la place libre sur la carte SD et un boîtier RADIO qui lance RADIOS 80. Écrans 16/9, 5/4 et 4/3. |
+| ![](images/test-config-manettes.png) | **Test et config manettes** : pour les manettes et les panels d'arcade (1 à 4 joueurs, 4, 6 ou 8 boutons). Chaque bouton s'allume, et l'outil repère un stick qui dérive, un bouton coincé ou qui appuie deux fois, un levier collé ou une commande qui se débranche. Il configure aussi les boutons dans Batocera, avec retour en arrière possible. |
 | ![](images/ajout-manettes-switch.png) | **Ajout manettes Switch** : appaire en Bluetooth les manettes Nintendo Switch, officielles ou compatibles. |
 
 Chaque fichier téléchargé est contrôlé avant d'être installé. Quand un outil change, la Toolbox propose la mise à jour.
+
+## Manettes et panels d'arcade
+
+Ouvre **Ports**, puis **Test et config manettes**. Pour jouer, il faut au minimum une croix ou un levier, A, B, Start, Select et Hotkey. Un bouton absent se passe en gardant n'importe quel bouton appuyé.
+
+**Quel bouton pour Hotkey ?** Select, pratique en arcade où il sert aussi aux crédits, ou un bouton à part (Home, Guide). Jamais Start : le jeu se fermerait dès que tu veux faire pause.
+
+**Refaire les boutons** : dans l'outil, avec « Configurer les boutons », ou dans le menu de Batocera (Start, réglages des manettes, configurer une manette).
+
+| En jeu | |
+|---|---|
+| Hotkey + Start | Quitter |
+| Hotkey + B (bas) | Menu de l'émulateur |
+| Hotkey + Y (gauche) | Sauvegarde rapide |
+| Hotkey + X (haut) | Chargement rapide |
+
+Certains émulateurs ne les ont pas tous. Source : [wiki Batocera](https://wiki.batocera.org/basic_commands).
 
 ## Ajouter une manette Switch
 

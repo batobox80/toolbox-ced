@@ -2,8 +2,9 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "1.7",
+    "version": "1.8",
     "notes": [
+      "Nouvel outil : Test et config manettes.",
       "GitHub compte les téléchargements : un simple nombre, rien sur les personnes.",
       "Plus légère : 3 Mo de moins à télécharger, anciennes images retirées.",
       "L'installation montre ce qu'elle fait, et Annuler l'arrête vraiment.",
@@ -27,10 +28,10 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 34181,
-    "empreinte": "f81cff1c5f22188eaf0593c6cd669290ed94c3bcf5dc9120fe92c46a890a7713",
-    "compteur": "1.7/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "f81cff1c5f22188eaf0593c6cd669290ed94c3bcf5dc9120fe92c46a890a7713"
+    "taille": 34198,
+    "empreinte": "451b963d30dd375d450a8710b2258f226241cbe5838cc26203cc09c4ddf50b53",
+    "compteur": "1.8/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "451b963d30dd375d450a8710b2258f226241cbe5838cc26203cc09c4ddf50b53"
   },
   "outils": [
     {
@@ -69,7 +70,7 @@
     {
       "id": "radios-80",
       "nom": "RADIOS 80",
-      "version": "1.6",
+      "version": "1.7",
       "fichier": "RADIOS 80.sh",
       "image": "images/radios-80.png",
       "cadrage": 0.6,
@@ -81,6 +82,7 @@
       "direct": true,
       "attente": "Installation, plusieurs minutes…",
       "notes": [
+        "Volume à la manette corrigé : monter le son ne le coupe plus.",
         "Le téléchargement du navigateur montre son avancement, et reprend après une coupure.",
         "Le volume s'affiche aussi sur Batocera 41.",
         "La console apparaît tout de suite en quittant l'outil.",
@@ -90,10 +92,10 @@
         "« Dernière radio écoutée » en tête de liste.",
         "Un rappel si tu quittes sans appliquer tes choix."
       ],
-      "taille": 739935,
-      "empreinte": "5c4634ece92a18a0fa11542c312c35b9b643b47b8ae75be11091c42a4c0c8e11",
-      "compteur": "1.7/RADIOS-80.sh",
-      "compteur_empreinte": "5c4634ece92a18a0fa11542c312c35b9b643b47b8ae75be11091c42a4c0c8e11"
+      "taille": 740053,
+      "empreinte": "d27a158760e1b60b6fbbd0e4e147cb9b75c582f7f172d9c3d7423cfded9d9e09",
+      "compteur": "1.8/RADIOS-80.sh",
+      "compteur_empreinte": "d27a158760e1b60b6fbbd0e4e147cb9b75c582f7f172d9c3d7423cfded9d9e09"
     },
     {
       "id": "partitions",
@@ -186,7 +188,7 @@
     {
       "id": "jukebox",
       "nom": "Jukebox",
-      "version": "1.3",
+      "version": "1.4",
       "fichier": "Jukebox.sh",
       "image": "images/jukebox.png",
       "cadrage": 0.2,
@@ -199,14 +201,15 @@
       "attente": "Installation, plusieurs minutes…",
       "mini": 38,
       "notes": [
+        "Volume à la manette corrigé : monter le son ne le coupe plus.",
         "Fichier plus léger, sans rien changer à l'image.",
         "Le téléchargement du navigateur montre son avancement, et reprend après une coupure.",
         "La console apparaît tout de suite en quittant l'outil."
       ],
-      "taille": 1407600,
-      "empreinte": "3fcc9d50aa46bcb3867fe3c78e2a1b025797207da70d5157e4cacbf3cac2b852",
-      "compteur": "1.7/Jukebox.sh",
-      "compteur_empreinte": "3fcc9d50aa46bcb3867fe3c78e2a1b025797207da70d5157e4cacbf3cac2b852"
+      "taille": 1407616,
+      "empreinte": "b497d369c32091b8b6b7bb6bffd3fc7462be4ad85045dadc73d681fc7c04df63",
+      "compteur": "1.8/Jukebox.sh",
+      "compteur_empreinte": "b497d369c32091b8b6b7bb6bffd3fc7462be4ad85045dadc73d681fc7c04df63"
     },
     {
       "id": "neon-room",
@@ -232,6 +235,30 @@
       "morceaux": 5,
       "compteur": "1.7/Neon-Room.bin",
       "compteur_empreinte": "eb2f5cac386324c59d7d9eb91810cd7d1d417d27a6c729c9b8dbb925e51281ce"
+    },
+    {
+      "id": "test-config-manettes",
+      "nom": "Test et config manettes",
+      "version": "1.0",
+      "fichier": "Test et config manettes.sh",
+      "image": "images/test-config-manettes.png",
+      "cadrage": 0,
+      "court": "Manettes et panels d'arcade",
+      "texte": "Vérifie chaque bouton, stick et levier, repère ce qui ne va pas, et dit à Batocera quel bouton fait quoi. Manettes et panels de 1 à 4 joueurs.",
+      "infos": "66 Ko  ·  Manettes et bornes",
+      "suite": "Commence par « Tester », puis « Configurer les boutons » si besoin.",
+      "desc": "Vérifie chaque bouton, stick et levier, repère ce qui ne va pas, et dit à Batocera quel bouton fait quoi. Conseil : mets Hotkey sur Select ou un bouton à part, jamais sur Start. En jeu, Hotkey + Start quitte, Hotkey + B ouvre le menu, Hotkey + Y sauvegarde, Hotkey + X recharge.",
+      "notes": [
+        "Test : stick qui dérive, bouton coincé ou double, levier collé, commande qui se débranche.",
+        "Configuration bouton par bouton ; ce qui manque se passe en gardant un bouton appuyé.",
+        "Panel d'arcade : 1 à 4 joueurs, 4 à 8 boutons, Start, Select et Hotkey, manettes en plus.",
+        "Une page de conseils et de raccourcis.",
+        "Rien n'est enregistré sans vérification, et « Remettre comme avant » annule tout."
+      ],
+      "taille": 67795,
+      "empreinte": "b9892b92d758d905922187f27c61db58178abc96127d1e94f289eec1b1d1e2e1",
+      "compteur": "1.8/Test-et-config-manettes.sh",
+      "compteur_empreinte": "b9892b92d758d905922187f27c61db58178abc96127d1e94f289eec1b1d1e2e1"
     },
     {
       "id": "ajout-manettes-switch",
