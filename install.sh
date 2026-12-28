@@ -10,7 +10,7 @@ main() {
     printf '\n\033[95mToolbox LE CED\033[0m\n'
     T=$(mktemp -d) || exit 1
     [ -d "${T_RACINE:-/userdata}/roms" ] || non "Ceci n'est pas une Batocera."
-    V=$(batocera-version 2>/dev/null | awk '{print $1}')
+    V=$({ batocera-version 2>/dev/null || cat /usr/share/batocera/batocera.version 2>/dev/null; } | awk 'NR==1{print $1}')
     python3 -c 'import pygame' >/dev/null 2>&1 || non "Cette version de Batocera est trop ancienne."
     ok "Batocera ${V:-} ($(uname -m))"
     curl -fsSL -m 60 "$BASE/catalogue.json" -o "$T/c.json" && curl -fsSL -m 120 "$BASE/Toolbox.sh" -o "$T/t.sh" || non "Pas d'accès à GitHub. Vérifie Internet."

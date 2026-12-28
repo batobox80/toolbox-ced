@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 1.3 (Modif 059) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 1.6 (Modif 075) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -7,21 +7,31 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0")
 tail -n "+$N" "$0" > "$D/toolbox.py.tmp" && mv "$D/toolbox.py.tmp" "$D/toolbox.py"
 exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 #__PYTHON__
-# Toolbox LE CED pour Batocera - Modif 059 : installe et met a jour les outils publies sur GitHub
-import hashlib, json, os, re, subprocess, threading, time, urllib.request
+# Toolbox LE CED pour Batocera - Modif 075 : installe et met a jour les outils publies sur GitHub
+import hashlib, json, os, re, shutil, signal, subprocess, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '1.3'
+VERSION = '1.6'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 RACINE = E('T_RACINE', '/userdata'); PORTS = RACINE + '/roms/ports'; D = RACINE + '/system/toolbox-ced'
 MOI = 'Toolbox LE CED.sh'; PROGRES = E('T_PROG', '/tmp/ipixel-dmd.progres'); PANNEAU = RACINE + '/system/ipixel-dmd'
+ETAPE = E('T_ETAPE', '/tmp/toolbox-ced.etape'); RESTE = D + '/a-terminer.json'   # ce que dit l'outil pendant son installation ; outils poses mais pas finis
 
 
 class Souci(Exception): pass
 
 
 def telecharger(chemin, suivi=None, stop=None, maxi=60 << 20):
+    """trois essais : une coupure du Wi-Fi ne fait pas tout rater"""
+    for k in (2, 1, 0):
+        try: return telecharger1(chemin, suivi, stop, maxi)
+        except Souci as e:
+            if not k or not getattr(e, 'reseau', False) or stop and stop(): raise
+            time.sleep(E('T_RACINE') and .05 or 3)
+
+
+def telecharger1(chemin, suivi=None, stop=None, maxi=60 << 20):
     """fichier du depot GitHub, en memoire"""
     try:
         r = urllib.request.Request(BASE + '/' + quote(chemin), headers={'User-Agent': 'Toolbox-LE-CED/' + VERSION, 'Cache-Control': 'no-cache'})
@@ -35,7 +45,7 @@ def telecharger(chemin, suivi=None, stop=None, maxi=60 << 20):
         return b''.join(L)
     except (OSError, ValueError) as e:
         print(chemin, repr(e), flush=True)
-        raise Souci('« %s » est introuvable sur GitHub.' % chemin if getattr(e, 'code', 0) == 404 else 'Pas d\'accès à GitHub. Vérifie la connexion Internet.')
+        x = Souci('« %s » est introuvable sur GitHub.' % chemin if getattr(e, 'code', 0) == 404 else 'Pas d\'accès à GitHub. Vérifie la connexion Internet.'); x.reseau = getattr(e, 'code', 0) != 404; raise x
 
 
 def tout(o, suivi, stop):
@@ -55,21 +65,51 @@ def poser(p, b):
     os.chmod(t, 0o755); os.replace(t, p)
 
 
+def version_batocera():
+    """numero de version ; 0 si inconnu : on ne bloque rien"""
+    try: v = E('T_BAT') or open('/usr/share/batocera/batocera.version').read()
+    except OSError: v = ''
+    m = re.match(r'\s*(\d+)', v); return int(m[1]) if m else 0
+VERSION_BAT = version_batocera()
+
+
 def lire_catalogue():
     c = json.loads(telecharger('catalogue.json', maxi=1 << 20)); L = []
     for o in [{**c['toolbox'], 'moi': True}] + c['outils']:
         if os.path.basename(o['fichier']) != o['fichier'] or not o['fichier'].endswith('.sh') or len(o['empreinte']) != 64 or not re.fullmatch(r'[\w-]+', o['id']): raise Souci('Le catalogue de la Toolbox est abîmé.')
         o['cible'] = PORTS + '/' + (MOI if o.get('moi') else o['fichier'])
-        o['non'] = bool(o.get('pc64')) and os.uname().machine != 'x86_64'
+        o['non'] = 'PC 64 bits seulement' if o.get('pc64') and os.uname().machine != 'x86_64' else 'Batocera %d ou plus' % o['mini'] if 0 < VERSION_BAT < o.get('mini', 0) else ''
         if not o.get('moi') or etat(o) == 1: L.append(o)
     return L
 
 
-def etat(o):
-    """0 pas installe, 1 mise a jour, 2 a jour"""
+def nombres(v): return [int(x) for x in re.findall(r'\d+', str(v))]
+
+
+def version_posee(b):
+    """version ecrite en tete d'un outil deja la"""
+    m = re.search(rb'^# [^\n]*?(?:pour Batocera|Partitions) (\d+(?:\.\d+)+)', b[:3000], re.M); return m[1].decode() if m else ''
+
+
+def reste():
     try:
-        with open(o['cible'], 'rb') as f: return 2 if empreinte(f.read()) == o['empreinte'] else 1
+        with open(RESTE) as f: return set(json.load(f))
+    except (OSError, ValueError, TypeError): return set()
+
+
+def noter_reste(i, oui):
+    L = reste(); L = L | {i} if oui else L - {i}
+    try: os.makedirs(D, exist_ok=True); poser(RESTE, json.dumps(sorted(L)).encode())
+    except OSError as e: print(repr(e), flush=True)
+
+
+def etat(o):
+    """0 pas installe, 1 mise a jour, 2 a jour, 3 plus recent que GitHub (on n'y touche pas), 4 pose mais pas termine"""
+    try:
+        with open(o['cible'], 'rb') as f: b = f.read()
     except OSError: return 0
+    if empreinte(b) != o['empreinte']: return 3 if nombres(version_posee(b)) > nombres(o['version']) else 1
+    return 4 if o['id'] in reste() else 2
 
 
 def fiche(o, image):
@@ -99,14 +139,16 @@ def panneau(pct, fin='marche'):
     except OSError: pass
 
 
-RECHARGE = r'''sleep 3; for _ in $(seq 60); do pgrep -f bin/[e]mulatorlauncher >/dev/null || break; sleep 2; done
-curl -s -m 60 http://localhost:1234/reloadgames'''
+RECHARGE = r'''sleep 3; for _ in $(seq 1800); do pgrep -f bin/[e]mulatorlauncher >/dev/null || break; sleep 2; done
+curl -s -m 60 http://localhost:1234/reloadgames; sleep 12; S=$(curl -s -m 10 http://localhost:1234/systems); [ -n "$S" ] || exit 0; C=/userdata/system/configs/emulationstation
+for i in radios80 jukebox; do echo "$S" | grep -q "\"$i\"" && LA=1 || LA=0; [ -e $C/es_systems_$i.cfg ] && VEUT=1 || VEUT=0; [ $LA = $VEUT ] || R=1; done
+[ -z "$R" ] || pgrep -f bin/[e]mulatorlauncher >/dev/null || batocera-es-swissknife --restart'''   # une console neuve qui n'apparait pas : le menu redemarre
 
 
 # ---------- interface ----------
 FOND, CARTE, CARTE2, BLANC, GRIS = (18, 14, 34), (36, 28, 62), (62, 40, 104), (244, 240, 255), (169, 159, 200)
 ROSE, CYAN, JAUNE, VERT, ROUGE = (255, 92, 172), (72, 220, 232), (255, 206, 92), (96, 230, 150), (255, 104, 104)
-ETATS = (('Pas installé', GRIS), ('Mise à jour', JAUNE), ('À jour', VERT))
+ETATS = (('Pas installé', GRIS), ('Mise à jour', JAUNE), ('À jour', VERT), ('À jour', VERT), ('À terminer', JAUNE))
 
 
 class Toile:
@@ -261,11 +303,18 @@ class App:
                 if not os.path.exists(p): b = telecharger(o['image'], maxi=4 << 20); poser(p, b)
                 with open(p, 'rb') as f: self.img[o['id']] = f.read()
             except (Souci, OSError): pass
+        bons = {'%s-%s.png' % (o['id'], o['empreinte'][:8]) for o in self.O}
+        for n in os.listdir(D + '/images'):   # images des anciennes versions
+            if n not in bons and re.fullmatch(r'[\w-]+-[0-9a-f]{8}\.png', n): os.remove(D + '/images/' + n)
+        try:   # la Toolbox elle-meme : image et texte dans Ports, une seule fois
+            if os.path.exists(PORTS + '/' + MOI) and not os.path.exists(PORTS + '/images/toolbox-ced-toolbox.png'):
+                fiche({'cible': PORTS + '/' + MOI, 'id': 'toolbox', 'nom': 'Toolbox LE CED', 'texte': 'Installe et met à jour les outils LE CED, à la manette.'}, telecharger('images/toolbox.png', maxi=4 << 20)); self.change = True
+        except (Souci, OSError) as e: print(repr(e), flush=True)
 
     def recu(self):
         if isinstance(self.res, str): self.vue = 'panne'; self.err = self.res
         else:
-            self.O = self.res; self.v = [etat(o) for o in self.O]; self.coches = {i for i, x in enumerate(self.v) if x == 1 and not self.O[i]['non']}; self.vue = 'liste'; self.sel = 0; self.bas = False
+            self.O = self.res; self.v = [etat(o) for o in self.O]; self.coches = self.a_jour(); self.vue = 'liste'; self.sel = 0; self.bas = False
             threading.Thread(target=self.images, daemon=True).start()
             if self.neuf(): self.bas = True; self.bout = 1   # « Tout installer » deja choisi
         self.res = None
@@ -274,46 +323,75 @@ class App:
     def installer(self):
         L = [i for i in range(len(self.O)) if i in self.coches]
         if not L: self.err = 'Coche au moins un outil.'; return
-        self.file = [[i, 'En attente', GRIS] for i in L]; self.rang = 0; self.part = 0.; self.stop = False; self.vue = 'install'; self.err = ''; self.fait = False; self.sel_fin = 0; self.deja = {i for i in L if self.v[i]}; self.afaire = set()
+        self.file = [[i, 'En attente', GRIS] for i in L]; self.rang = 0; self.part = 0.; self.stop = False; self.vue = 'install'; self.err = ''; self.fait = False; self.sel_fin = 0; self.deja = {i for i in L if self.v[i] in (1, 2, 3)}; self.afaire = set(); self.restes = reste(); self.sorte = 'dl'; self.dit = ''
         def g():
             for n, f in enumerate(self.file):
                 self.rang, self.part = n, 0.; o = self.O[f[0]]; f[1:] = 'En cours', CYAN
                 try:
                     if self.stop: raise Souci('Annulé.')
-                    b = tout(o, lambda x: setattr(self, 'part', x), lambda: self.stop)
+                    self.place(o); self.sorte = 'dl'; b = tout(o, lambda x: setattr(self, 'part', x), lambda: self.stop)
                     if empreinte(b) != o['empreinte']: raise Souci('Fichier abîmé ou en cours de publication. Réessaie dans quelques minutes.')
                     os.makedirs(PORTS, exist_ok=True); poser(o['cible'], b); self.change = True
                     try: fiche(o, self.img.get(o['id']))
                     except OSError as e: print(repr(e), flush=True)
                     if o.get('direct') or o.get('auto') and f[0] in self.deja:   # l'outil termine tout seul, sans question
-                        f[1:] = o.get('attente') or 'Mise à jour…', CYAN; self.part = 1.
-                        try: ok = subprocess.run(['/bin/bash', o['cible'], '--maj'], stdin=subprocess.DEVNULL, timeout=2400 if o.get('direct') else 300).returncode == 0
-                        except (OSError, subprocess.TimeoutExpired): ok = False
-                        if not ok: self.afaire.add(f[0])
+                        f[1:] = o.get('attente') or 'Mise à jour…', CYAN; self.part = 1.; self.sorte = 'pose'; noter_reste(o['id'], True)
+                        ok, dit = self.terminer(o, f[0] in self.deja and o['id'] not in self.restes)
+                        if self.stop: raise Souci('Annulé avant la fin : à terminer plus tard.')
+                        if not ok: self.afaire.add(f[0]); raise Souci('Pas terminé. ' + (dit or 'Ouvre-le pour voir ce qui manque.'))
+                        noter_reste(o['id'], False)
                     f[1:] = 'Installé', VERT
                 except Souci as e: f[1:] = str(e), GRIS if self.stop else ROUGE
                 except OSError as e: f[1:] = 'Écriture impossible : %s' % e.strerror, ROUGE
             panneau(100, 'fini' if all(f[1] == 'Installé' for f in self.file) else 'arrete' if self.stop else 'erreur'); self.fait = True
         threading.Thread(target=g).start()
 
+    def place(self, o):
+        try: libre = shutil.disk_usage(RACINE).free
+        except OSError: return
+        if libre < 3 * int(o.get('taille') or 0) + (30 << 20): raise Souci('Disque plein : %d Mo libres. Fais de la place, puis recommence.' % (libre >> 20))
+
+    def terminer(self, o, maj):
+        """l'outil finit son installation tout seul ; ce qu'il dit est montre, et Annuler l'arrete vraiment"""
+        try: os.remove(ETAPE)
+        except OSError: pass
+        self.dit = dit = ''; fin = time.time() + 2400
+        try: p = subprocess.Popen(['/bin/bash', o['cible'], '--maj'] + ([] if maj else ['--installer']), stdin=subprocess.DEVNULL, env={**os.environ, 'TOOLBOX_CED': ETAPE}, start_new_session=True)
+        except OSError as e: return False, str(e)
+        while p.poll() is None:
+            if self.stop or time.time() > fin:
+                for s in (signal.SIGTERM, signal.SIGKILL):
+                    try: os.killpg(p.pid, s); p.wait(8)
+                    except ProcessLookupError: break
+                    except subprocess.TimeoutExpired: continue
+                    break
+                return False, 'C\'était trop long.'
+            time.sleep(.2); dit = self.lire_etape() or dit; self.dit = dit
+        return p.returncode == 0, self.lire_etape() or dit
+
+    def lire_etape(self):
+        try:
+            with open(ETAPE, encoding='utf-8') as f: return f.read(200).strip()
+        except (OSError, ValueError): return ''
+
     def pct(self): return int(100 * (self.rang + self.part) / max(1, len(self.file)))
 
     def lancer(self, o):
         """ouvre l'outil, puis revient a la Toolbox"""
         if o.get('moi'): self.go = False; self.relance = True; return
-        self.pg.quit(); print('ouvre', o['fichier'], flush=True)
-        subprocess.run(['/bin/bash', o['cible']], stdin=subprocess.DEVNULL); self.ouvrir()
+        self.pg.quit(); print('ouvre', o['fichier'], flush=True); self.change = True   # l'outil a pu ajouter une console : liste relue en quittant
+        subprocess.run(['/bin/bash', o['cible']], stdin=subprocess.DEVNULL); noter_reste(o['id'], False); self.ouvrir()
         self.v = [etat(o) for o in self.O]; self.pg.event.clear((self.pg.KEYDOWN, self.pg.JOYBUTTONDOWN, self.pg.JOYHATMOTION)); self.vue = 'liste'   # surtout pas l'annonce des manettes : elles ne repondraient plus
 
     # ----- actions
     def cocher(self, i):
-        if self.O[i]['non']: self.err = 'Cet outil demande un PC 64 bits.'; return
+        if self.O[i]['non']: self.err = 'Cet outil demande : %s.' % self.O[i]['non']; return
         self.coches ^= {i}
 
     def neuf(self): return not any(self.v)   # premiere visite : un seul bouton suffit
     def tout_installer(self): self.coches = self.tous(); self.installer()
     def tous(self): return {i for i, o in enumerate(self.O) if not o['non']}
-    def a_jour(self): return {i for i, x in enumerate(self.v) if x == 1 and not self.O[i]['non']}
+    def a_jour(self): return {i for i, x in enumerate(self.v) if x in (1, 4) and not self.O[i]['non']}
     def tout_maj(self): self.coches = self.a_jour(); self.installer()
     def boutons(self): m = len(self.a_jour()); return [('Installer la sélection (%d)' % len(self.coches) if self.coches else 'Coche au moins un outil', self.installer), ('Tout mettre à jour (%d)' % m, self.tout_maj) if m else ('Tout installer', self.tout_installer) if self.neuf() else ('Tout décocher' if self.coches == self.tous() else 'Tout cocher', lambda: setattr(self, 'coches', set() if self.coches == self.tous() else self.tous())), ('Ouvrir', self.ouvrir_sel)]
 
@@ -321,7 +399,7 @@ class App:
         if self.v[self.sel]: self.lancer(self.O[self.sel])
         else: self.err = 'Installe d\'abord cet outil.'
 
-    def finir(self): self.v = [etat(o) for o in self.O]; self.coches = {i for i, x in enumerate(self.v) if x == 1 and not self.O[i]['non']}; self.vue = 'liste'; self.err = ''
+    def finir(self): self.v = [etat(o) for o in self.O]; self.coches = self.a_jour(); self.vue = 'liste'; self.err = ''
 
     def action(self, a):
         if self.vue == 'attente': self.go = self.go and a != 'retour'; return
@@ -329,7 +407,7 @@ class App:
             if a == 'retour': self.go = False
             elif a in ('ok', 'start'): self.charger()
         elif self.vue == 'install':
-            if a in ('ok', 'retour'): self.stop = True
+            if a in ('ok', 'retour'): self.stop = True   # l'outil en cours est arrete proprement
         elif self.vue == 'fini':
             P = self.prets(); n = len(P) + 1
             if a in ('haut', 'bas'): self.sel_fin = (self.sel_fin + (1 if a == 'bas' else -1)) % n
@@ -388,10 +466,10 @@ class App:
             return
         if self.vue == 'install':
             c.cadre('Installation en cours'); p = self.pct(); X, w = x + c.px(28), L - c.px(56); c.boite(x, y, L, c.px(146), CARTE)
-            c.txt(self.O[self.file[self.rang][0]]['nom'], X, y + c.px(20), 26); c.txt('%d %%' % p, X + w, y + c.px(20), 26, CYAN, droite=True); c.barre(X, y + c.px(68), w, c.px(24), p / 100, CYAN)
-            c.txt('Téléchargement depuis GitHub, puis contrôle du fichier avant de l\'installer.', X, y + c.px(106), 18, GRIS, large=w); self.des_file(x, y + c.px(162), L); self.bouton('Annuler', x, c.h - c.px(84), c.px(220), True); return
+            c.txt(self.O[self.file[self.rang][0]]['nom'], X, y + c.px(20), 26); dl = self.sorte == 'dl'; c.txt('%d %%' % p if dl else 'Installation…', X + w, y + c.px(20), 26, CYAN, droite=True); c.barre(X, y + c.px(68), w, c.px(24), p / 100 if dl else .15 + .7 * abs(time.time() % 2 - 1), CYAN)
+            c.txt('Téléchargement depuis GitHub, puis contrôle du fichier avant de l\'installer.' if self.sorte == 'dl' else self.dit or 'Installation…', X, y + c.px(106), 18, GRIS, large=w); self.des_file(x, y + c.px(162), L); self.bouton('Annuler', x, c.h - c.px(84), c.px(220), True); return
         P = self.prets(); n = len(self.file); c.cadre('C\'est prêt' if len(P) == n else 'Terminé, avec %d souci%s' % (n - len(P), 's' if n - len(P) > 1 else ''))
-        y = c.para('Tes outils sont dans la catégorie Ports. La liste des jeux se met à jour quand tu quittes.' if P else 'Rien n\'a été installé.', x, y, 22, BLANC, L) + c.px(16)
+        y = c.para('Tes outils sont dans la catégorie Ports. RADIOS 80 et Jukebox ont leur console, visible quand tu quittes.' if P else 'Rien n\'est perdu : corrige ce qui manque, puis relance l\'installation.', x, y, 22, BLANC, L) + c.px(16)
         H = min(c.px(76), (c.h - c.px(96) - c.px(32) * (n - len(P)) - y) // max(1, len(P)) - c.px(8))
         for i, o in enumerate(P):
             on = i == self.sel_fin; h = H; c.boite(x, y, L, h, CARTE2 if on else CARTE, ROSE if on else None); c.txt(o['nom'], x + c.px(24), y + int(h * .12), 22); c.txt('La nouvelle version s\'ouvre.' if o.get('moi') else ('Ouvre-le pour terminer : il te dira ce qui manque.' if self.O.index(o) in self.afaire and o.get('direct') else 'Ouvre-le pour terminer la mise à jour.' if self.O.index(o) in self.afaire else 'Mis à jour, rien d\'autre à faire.') if self.O.index(o) in self.deja else 'Ouvre-le pour terminer : il te dira ce qui manque.' if self.O.index(o) in self.afaire else o['suite'], x + c.px(24), y + int(h * .55), 17, GRIS, large=L - c.px(240))
@@ -414,7 +492,7 @@ class App:
             Y = y + (i - self.haut) * (h + c.px(8)); on = i == self.sel and not self.bas; vu = i == self.sel; c.boite(x, Y, g, h, CARTE2 if vu else CARTE, ROSE if on else None); a = c.px(28); u, v = x + c.px(22), Y + (h - a) // 2; k = i in self.coches
             self.pg.draw.rect(self.ec, CYAN if k else GRIS, (u, v, a, a), 0 if k else c.px(3), border_radius=c.px(6))
             if k: self.pg.draw.lines(self.ec, FOND, False, [(u + a * .24, v + a * .52), (u + a * .42, v + a * .70), (u + a * .76, v + a * .30)], max(2, c.px(4)))
-            t, z = ('PC 64 bits seulement', GRIS) if o['non'] else ETATS[self.v[i]]; r = c.txt(t, x + g - c.px(20), Y + (h - c.police(17).get_linesize()) // 2, 17, z, droite=True); lt = r.left - x - c.px(84)
+            t, z = (o['non'], GRIS) if o['non'] else ETATS[self.v[i]]; r = c.txt(t, x + g - c.px(20), Y + (h - c.police(17).get_linesize()) // 2, 17, z, droite=True); lt = r.left - x - c.px(84)
             m = Y + h // 2; c.txt(o['nom'], x + c.px(70), m - c.px(34), 24, large=lt); c.txt(o['court'], x + c.px(70), m + c.px(4), 16, GRIS, large=lt)
         if len(self.O) > q: H = q * h + (q - 1) * c.px(8); self.pg.draw.rect(self.ec, ROSE, (x + g + c.px(8), y + H * self.haut // len(self.O), c.px(6), H * q // len(self.O)), border_radius=c.px(3))
         o = self.O[self.sel]; X = x + g + c.px(24); w = x + L - X; H = q * h + (q - 1) * c.px(8); hi = H - c.px(170); c.boite(X, y, w, H, CARTE); self.vignette(o, X, y, w, hi)

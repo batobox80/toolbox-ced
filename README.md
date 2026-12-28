@@ -1,6 +1,6 @@
 # Toolbox LE CED
 
-Huit outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur un PC avec Batocera 43.1.
+Neuf outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
 
 ## Installer
 
@@ -18,10 +18,11 @@ Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\rom
 
 | | |
 |---|---|
-| ![](images/ipixel-dmd.png) | **iPixel DMD** : un panneau LED iPixel (Bluetooth) affiche le nom, la vidéo et le logo du jeu, un visualiseur de son ou une copie de l'écran. Testé sur un panneau 96x16. |
+| ![](images/ipixel-dmd.png) | **iPixel DMD** : un panneau LED iPixel (Bluetooth) affiche le nom, la vidéo et le logo du jeu, le score des flippers, un visualiseur de son ou une copie de l'écran. Testé sur un panneau 96x16. |
 | ![](images/radios-80.png) | **RADIOS 80** : 41 radios au choix dans une console : années 80, synthwave, WSQK et GTA. PC 64 bits et Internet nécessaires ; le navigateur Chromium est téléchargé la première fois. |
-| ![](images/partitions.png) | **Partitions** : contrôle la partition des jeux et la répare si besoin. Copie tes sauvegardes ailleurs avant de réparer, et ne coupe jamais le courant pendant l'opération. |
+| ![](images/partitions.png) | **Partitions** : contrôle la partition des jeux, la répare si besoin, et récupère la place inutilisée du disque pour agrandir l'espace des jeux, sans les effacer. Copie ailleurs ce que tu ne veux pas perdre avant de réparer ou d'agrandir, et ne coupe pas le courant pendant l'opération. |
 | ![](images/collection.png) | **Collection** : regroupe les roms, médias et scraps de plusieurs Batocera sur un disque USB ou réseau, sans rien effacer. |
+| ![](images/depannage.png) | **Dépannage** : trouve ce qui empêche les jeux de démarrer et le répare. Réglages de RetroArch coupés par un disque plein, émulateur absent ou inadapté, jeux d'arcade mal nommés, tables Visual Pinball sans ROM ou sans score. Sur Raspberry Pi seulement : alimentation trop faible et filtre d'image trop lourd. Il garde une copie de ce qu'il change, et tout s'annule d'un bouton. Il ne télécharge ni jeu ni bios. |
 | ![](images/image-iso.png) | **Image ISO** : fabrique une image d'installation de ta Batocera (système, réglages, outils, thème, bios, sans les jeux), à poser sur une clef Ventoy. |
 | ![](images/jukebox.png) | **Jukebox** : les clips YouTube en plein écran, à la manette, dans une console à part. 17 styles prêts à écouter, et tes playlists ajoutées avec ton téléphone. PC 64 bits, Internet et Chromium nécessaires. |
 | ![](images/neon-room.png) | **Neon Room** : un thème au néon violet, avec la place libre sur la carte SD et un boîtier RADIO qui lance RADIOS 80. Écrans 16/9, 5/4 et 4/3. |
