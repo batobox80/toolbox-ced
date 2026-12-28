@@ -12,10 +12,13 @@ main() {
     [ -d "${T_RACINE:-/userdata}/roms" ] || non "Ceci n'est pas une Batocera."
     V=$({ batocera-version 2>/dev/null || cat /usr/share/batocera/batocera.version 2>/dev/null; } | awk 'NR==1{print $1}')
     python3 -c 'import pygame' >/dev/null 2>&1 || non "Cette version de Batocera est trop ancienne."
+    # GitHub compte ici les telechargements (un nombre, rien sur les gens). Si ca ne marche pas, le fichier vient du depot
+    S="https://github.com/batobox80/toolbox-ced/releases/download"; [ -z "$TOOLBOX_BASE" ] || S="$TOOLBOX_SORTIES"; N=Toolbox-LE-CED-nouvelle-installation.sh; [ -e "$F" ] && N=Toolbox-LE-CED.sh
+    empreinte() { [ "$(sha256sum < "$T/t.sh" | cut -d' ' -f1)" = "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["toolbox"]["empreinte"])' "$T/c.json" 2>/dev/null)" ]; }
+    prendre() { [ -n "$S" ] && curl -fsSL -m 120 "$S/$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["toolbox"]["compteur"].split("/")[0])' "$T/c.json")/$N" -o "$T/t.sh" && empreinte; }
     ok "Batocera ${V:-} ($(uname -m))"
-    curl -fsSL -m 60 "$BASE/catalogue.json" -o "$T/c.json" && curl -fsSL -m 120 "$BASE/Toolbox.sh" -o "$T/t.sh" || non "Pas d'accès à GitHub. Vérifie Internet."
-    ATTENDU=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["toolbox"]["empreinte"])' "$T/c.json" 2>/dev/null)
-    [ "$(sha256sum < "$T/t.sh" | cut -d' ' -f1)" = "$ATTENDU" ] || non "Fichier abîmé ou en cours de publication. Réessaie dans quelques minutes."
+    curl -fsSL -m 60 "$BASE/catalogue.json" -o "$T/c.json" && { prendre || curl -fsSL -m 120 "$BASE/Toolbox.sh" -o "$T/t.sh"; } || non "Pas d'accès à GitHub. Vérifie Internet."
+    empreinte || non "Fichier abîmé ou en cours de publication. Réessaie dans quelques minutes."
     ok "Toolbox téléchargée et contrôlée"
     mkdir -p "$PORTS" && cp "$T/t.sh" "$F.nouveau" && chmod +x "$F.nouveau" && mv "$F.nouveau" "$F" || non "Écriture impossible dans $PORTS."
     rm -rf "$T"

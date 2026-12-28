@@ -56,3 +56,5 @@ iPixel DMD, RADIOS 80, Jukebox et Neon Room : ouvre l'outil, puis Désinstaller.
 - Réalisé avec l'aide de Claude.
 
 Aucun lien avec Batocera, les radios citées, YouTube, Netflix, Rockstar Games, Take-Two Interactive ou le fabricant des panneaux iPixel. Le dépôt ne contient aucun jeu, aucune vidéo et aucune musique.
+
+Les outils n'envoient aucune information sur toi. GitHub compte seulement le nombre de téléchargements de chaque fichier.

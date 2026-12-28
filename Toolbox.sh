@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 1.6 (Modif 075) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 1.7 (Modif 076) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -7,13 +7,14 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0")
 tail -n "+$N" "$0" > "$D/toolbox.py.tmp" && mv "$D/toolbox.py.tmp" "$D/toolbox.py"
 exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 #__PYTHON__
-# Toolbox LE CED pour Batocera - Modif 075 : installe et met a jour les outils publies sur GitHub
+# Toolbox LE CED pour Batocera - Modif 076 : installe et met a jour les outils publies sur GitHub
 import hashlib, json, os, re, shutil, signal, subprocess, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '1.6'
+VERSION = '1.7'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
+SORTIES = E('TOOLBOX_SORTIES', '' if E('TOOLBOX_BASE') else 'https://github.com/batobox80/toolbox-ced/releases/download')   # GitHub y compte les telechargements, sans rien savoir des gens
 RACINE = E('T_RACINE', '/userdata'); PORTS = RACINE + '/roms/ports'; D = RACINE + '/system/toolbox-ced'
 MOI = 'Toolbox LE CED.sh'; PROGRES = E('T_PROG', '/tmp/ipixel-dmd.progres'); PANNEAU = RACINE + '/system/ipixel-dmd'
 ETAPE = E('T_ETAPE', '/tmp/toolbox-ced.etape'); RESTE = D + '/a-terminer.json'   # ce que dit l'outil pendant son installation ; outils poses mais pas finis
@@ -31,10 +32,10 @@ def telecharger(chemin, suivi=None, stop=None, maxi=60 << 20):
             time.sleep(E('T_RACINE') and .05 or 3)
 
 
-def telecharger1(chemin, suivi=None, stop=None, maxi=60 << 20):
+def telecharger1(chemin, suivi=None, stop=None, maxi=60 << 20, base=None):
     """fichier du depot GitHub, en memoire"""
     try:
-        r = urllib.request.Request(BASE + '/' + quote(chemin), headers={'User-Agent': 'Toolbox-LE-CED/' + VERSION, 'Cache-Control': 'no-cache'})
+        r = urllib.request.Request((base or BASE) + '/' + quote(chemin), headers={'User-Agent': 'Toolbox-LE-CED/' + VERSION, 'Cache-Control': 'no-cache'})
         with urllib.request.urlopen(r, timeout=15) as f:
             n = int(f.headers.get('Content-Length') or 0); L = []; q = 0
             while b := f.read(16384):
@@ -48,9 +49,21 @@ def telecharger1(chemin, suivi=None, stop=None, maxi=60 << 20):
         x = Souci('« %s » est introuvable sur GitHub.' % chemin if getattr(e, 'code', 0) == 404 else 'Pas d\'accès à GitHub. Vérifie la connexion Internet.'); x.reseau = getattr(e, 'code', 0) != 404; raise x
 
 
+def compte(o, suivi, stop):
+    """fichier pris la ou GitHub compte les telechargements ; None s'il n'y est pas ou s'il differe : le depot prend le relais"""
+    if not SORTIES or not o.get('compteur'): return None
+    try: b = telecharger1(o['compteur'], suivi, stop, base=SORTIES)
+    except Souci:
+        if stop and stop(): raise
+        return None
+    return b if empreinte(b) == o['compteur_empreinte'] else None
+
+
 def tout(o, suivi, stop):
     """le fichier d'un outil ; un gros fichier est publie en plusieurs morceaux, recolles ici"""
-    n = int(o.get('morceaux') or 0)
+    n = int(o.get('morceaux') or 0); un = compte(o, (lambda x: suivi(x / n)) if n else suivi, stop)
+    if n and un: return un + b''.join(telecharger('outils/%s/%d.bin' % (o['id'], i + 1), lambda x, i=i: suivi((i + x) / n), stop) for i in range(1, n))
+    if un: return un
     if not n: return telecharger('outils/' + o['fichier'] if not o.get('moi') else o['fichier'], suivi, stop)
     return b''.join(telecharger('outils/%s/%d.bin' % (o['id'], i + 1), lambda x, i=i: suivi((i + x) / n), stop) for i in range(n))
 

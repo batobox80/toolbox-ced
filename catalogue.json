@@ -2,8 +2,9 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "1.6",
+    "version": "1.7",
     "notes": [
+      "GitHub compte les téléchargements : un simple nombre, rien sur les personnes.",
       "Plus légère : 3 Mo de moins à télécharger, anciennes images retirées.",
       "L'installation montre ce qu'elle fait, et Annuler l'arrête vraiment.",
       "RADIOS 80 s'installe en entier, avec les radios conseillées.",
@@ -26,8 +27,10 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 33311,
-    "empreinte": "7a68c7f551219587882cc318e0a267cec1ee3ecfe319f69d981d9c03408b7f03"
+    "taille": 34181,
+    "empreinte": "f81cff1c5f22188eaf0593c6cd669290ed94c3bcf5dc9120fe92c46a890a7713",
+    "compteur": "1.7/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "f81cff1c5f22188eaf0593c6cd669290ed94c3bcf5dc9120fe92c46a890a7713"
   },
   "outils": [
     {
@@ -59,7 +62,9 @@
         "Mise à jour possible même si le panneau est éteint."
       ],
       "taille": 478731,
-      "empreinte": "2a12b5b1ebe870bfc7b81716c36eb7029183ff4f1438104a7c68aab04004d787"
+      "empreinte": "2a12b5b1ebe870bfc7b81716c36eb7029183ff4f1438104a7c68aab04004d787",
+      "compteur": "1.7/iPixel-DMD.sh",
+      "compteur_empreinte": "2a12b5b1ebe870bfc7b81716c36eb7029183ff4f1438104a7c68aab04004d787"
     },
     {
       "id": "radios-80",
@@ -86,7 +91,9 @@
         "Un rappel si tu quittes sans appliquer tes choix."
       ],
       "taille": 739935,
-      "empreinte": "5c4634ece92a18a0fa11542c312c35b9b643b47b8ae75be11091c42a4c0c8e11"
+      "empreinte": "5c4634ece92a18a0fa11542c312c35b9b643b47b8ae75be11091c42a4c0c8e11",
+      "compteur": "1.7/RADIOS-80.sh",
+      "compteur_empreinte": "5c4634ece92a18a0fa11542c312c35b9b643b47b8ae75be11091c42a4c0c8e11"
     },
     {
       "id": "partitions",
@@ -108,7 +115,9 @@
         "Réparation plus sûre en cas d'arrêt imprévu."
       ],
       "taille": 65990,
-      "empreinte": "abe9fa24e72f063035b12652d3e3ca17e785dc66eefc5d2341f38f80c3d9edc1"
+      "empreinte": "abe9fa24e72f063035b12652d3e3ca17e785dc66eefc5d2341f38f80c3d9edc1",
+      "compteur": "1.7/Partitions.sh",
+      "compteur_empreinte": "abe9fa24e72f063035b12652d3e3ca17e785dc66eefc5d2341f38f80c3d9edc1"
     },
     {
       "id": "collection",
@@ -130,7 +139,9 @@
         "Plus de fausses erreurs quand le réseau coupe."
       ],
       "taille": 93626,
-      "empreinte": "7bec631b689c75eceb387dc61af0185f9f63e0cbcc8466916cf6d058143b2982"
+      "empreinte": "7bec631b689c75eceb387dc61af0185f9f63e0cbcc8466916cf6d058143b2982",
+      "compteur": "1.7/Collection.sh",
+      "compteur_empreinte": "7bec631b689c75eceb387dc61af0185f9f63e0cbcc8466916cf6d058143b2982"
     },
     {
       "id": "image-iso",
@@ -152,7 +163,9 @@
         "Contrôle toute l'image avant d'effacer un disque."
       ],
       "taille": 3269987,
-      "empreinte": "67e9bcd338389f1aa04c03c87de1e7882f1c0a41e7d28c8f88b2593f17911cac"
+      "empreinte": "67e9bcd338389f1aa04c03c87de1e7882f1c0a41e7d28c8f88b2593f17911cac",
+      "compteur": "1.7/Image-ISO.sh",
+      "compteur_empreinte": "67e9bcd338389f1aa04c03c87de1e7882f1c0a41e7d28c8f88b2593f17911cac"
     },
     {
       "id": "depannage",
@@ -166,7 +179,9 @@
       "infos": "35 Ko  ·  Tout s'annule d'un bouton",
       "suite": "Ouvre-le pour lancer la vérification.",
       "taille": 35902,
-      "empreinte": "bdb6f2951f0e7a15a6d9924260804c70981283e05e9f4c82d857c67f176b59bf"
+      "empreinte": "bdb6f2951f0e7a15a6d9924260804c70981283e05e9f4c82d857c67f176b59bf",
+      "compteur": "1.7/Depannage.sh",
+      "compteur_empreinte": "bdb6f2951f0e7a15a6d9924260804c70981283e05e9f4c82d857c67f176b59bf"
     },
     {
       "id": "jukebox",
@@ -189,7 +204,9 @@
         "La console apparaît tout de suite en quittant l'outil."
       ],
       "taille": 1407600,
-      "empreinte": "3fcc9d50aa46bcb3867fe3c78e2a1b025797207da70d5157e4cacbf3cac2b852"
+      "empreinte": "3fcc9d50aa46bcb3867fe3c78e2a1b025797207da70d5157e4cacbf3cac2b852",
+      "compteur": "1.7/Jukebox.sh",
+      "compteur_empreinte": "3fcc9d50aa46bcb3867fe3c78e2a1b025797207da70d5157e4cacbf3cac2b852"
     },
     {
       "id": "neon-room",
@@ -212,7 +229,9 @@
       ],
       "taille": 12808327,
       "empreinte": "b1d2b0e356a5404cb5038921696e0e4f5fd9693b41bd3d5427d199a849e67b74",
-      "morceaux": 5
+      "morceaux": 5,
+      "compteur": "1.7/Neon-Room.bin",
+      "compteur_empreinte": "eb2f5cac386324c59d7d9eb91810cd7d1d417d27a6c729c9b8dbb925e51281ce"
     },
     {
       "id": "ajout-manettes-switch",
@@ -232,7 +251,9 @@
         "Accepte aussi les manettes qui se présentent comme une manette PS4 (Wireless Controller)."
       ],
       "taille": 18221,
-      "empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f"
+      "empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f",
+      "compteur": "1.7/Ajout-manettes-Switch.sh",
+      "compteur_empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f"
     }
   ]
 }
