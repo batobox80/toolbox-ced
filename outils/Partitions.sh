@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modif 034 - Partitions 1.2 : analyse et reparation des partitions Batocera
+# Modif 070 - Partitions 1.4 : analyse, reparation et agrandissement des partitions Batocera
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports)
 export DISPLAY="${DISPLAY:-:0}"
 L=/userdata/system/logs/partitions-app.log
@@ -8,10 +8,10 @@ tail -n "+$N" "$0" > /tmp/partitions-app.py
 python3 /tmp/partitions-app.py > "$L" 2>&1
 exit 0
 #__PYTHON__
-# Modif 034 - Partitions 1.2 : analyse et reparation des partitions pour Batocera
+# Modif 070 - Partitions 1.4 : analyse, reparation et agrandissement des partitions pour Batocera
 # Modes : (rien) = interface ; "boot" = travail programme avant le montage de /userdata
 # L'analyse ne corrige rien. La reparation ne s'execute que sur une partition demontee.
-import hashlib, json, os, re, shutil, struct, subprocess, sys, threading, time
+import hashlib, json, mmap, os, re, shutil, struct, subprocess, sys, threading, time, zlib
 import xml.etree.ElementTree as ET
 
 E = os.environ.get
@@ -77,7 +77,8 @@ def superbloc(dev):
     except OSError: return None
     if len(b) < 1024 or struct.unpack_from('<H', b, 0x38)[0] != 0xEF53: return None
     u = lambda o: struct.unpack_from('<I', b, o)[0]
-    return {'etat': struct.unpack_from('<H', b, 0x3A)[0], 'verif': u(0x40), 'journal': bool(u(0x60) & 4), 'erreurs': u(0x194), 'derniere': u(0x1CC)}
+    bs = 1024 << u(0x18); n = u(4) + ((u(0x150) << 32) if u(0x60) & 0x80 else 0)
+    return {'occupe': n * bs, 'etat': struct.unpack_from('<H', b, 0x3A)[0], 'verif': u(0x40), 'journal': bool(u(0x60) & 4), 'erreurs': u(0x194), 'derniere': u(0x1CC)}
 
 
 def partitions():
@@ -305,7 +306,7 @@ def creer(genre, dev, complete=True, plan=None, k=None):
     else: t = Travail('Réparation de ' + os.path.basename(dev), ETAPES_R); f = lambda: reparer(t, dev, plan, k)
 
     def run():
-        t.note('== PARTITIONS 1.2 (Modif 034) : %s : %s ==' % (t.titre, quand(time.time())))
+        t.note('== PARTITIONS 1.4 (Modif 070) : %s : %s ==' % (t.titre, quand(time.time())))
         try:
             if genre == 'reparation':
                 with BootRW(): f()
@@ -350,6 +351,330 @@ def deprogrammer():
 
 
 def en_attente(): return os.path.exists(HOOK) and MARK in rd(HOOK)
+
+
+# ---------- agrandir l'espace des jeux ----------
+# Le travail se fait avant l'ouverture de /userdata. La copie va toujours vers l'avant du disque et chaque
+# portion est relue avant d'avancer : apres une coupure, le travail reprend a la derniere portion verifiee.
+GIO, MIO = 2 ** 30, 2 ** 20
+SYS_MIN, SYS_MARGE, GAIN_MIN = int(E('T_SYSMIN', 20 * GIO)), int(E('T_MARGE', 2 * GIO)), int(E('T_GAIN', 5 * GIO))
+AVANCE, PORTION, BLOC = DIR + '/avance.bin', int(E('T_PORTION', 256 * MIO)), 8 * MIO
+ETAPES_G = ['Contrôle', 'Déplacement', 'Découpage', 'Agrandir', 'Vérifier']
+
+
+class Refus(Exception): pass
+
+
+class Grave(Exception): """au-dela du point de non-retour : seule une reprise est permise"""
+
+
+def table(disque):
+    c, t = sh('sfdisk', '-J', disque)
+    try: T = json.loads(t[t.index('{'):])['partitiontable']
+    except (ValueError, KeyError): raise Refus('le découpage de ce disque est illisible')
+    T['ss'] = int(T.get('sectorsize', 512)); T['partitions'].sort(key=lambda p: p['start'])
+    with open(disque, 'rb') as f: T['octets'] = f.seek(0, 2)
+    return T
+
+
+def numero(n): return int(re.search(r'(\d+)$', n)[1])
+
+
+def signature(T): return hashlib.sha256(json.dumps([T.get('id'), T['ss'], T['octets'], [[numero(p['node']), p['start'], p['size'], p.get('uuid')] for p in T['partitions']]]).encode()).hexdigest()
+
+
+def fat32(dev, taille):
+    """Etendue reelle d'une partition FAT32 : (secteurs, octets par secteur, dernier octet utilise)"""
+    u = struct.unpack_from
+    with open(dev, 'rb') as f:
+        b = f.read(512); bs, c, r, n = u('<HBHB', b, 11); tot, z = u('<I', b, 32)[0], u('<I', b, 36)[0]
+        if b[510:512] != b'\x55\xaa' or b[82:87] != b'FAT32' or bs not in (512, 1024, 2048, 4096) or not c or u('<H', b, 19)[0] or u('<H', b, 22)[0] or not tot or tot * bs > taille: raise Refus('la partition système n\'est pas dans un format prévu')
+        f.seek(r * bs); F = f.read(z * bs); deb = r + n * z; N = min((tot - deb) // c, len(F) // 4 - 2)
+    A = memoryview(F).cast('I'); i = N + 1
+    while i > 2 and not A[i] & 0x0fffffff: i -= 1
+    return {'secteurs': tot, 'bs': bs, 'dernier': (deb + (i - 1) * c) * bs, 'mini': (deb + 65600 * c) * bs}
+
+
+def batterie():
+    d = '/sys/class/power_supply/'
+    try: L = [(rd(d + n + '/type'), rd(d + n + '/online'), rd(d + n + '/scope')) for n in os.listdir(d)]
+    except OSError: return False
+    return any(t == 'Battery' and s != 'Device' for t, o, s in L) and not any(t in ('Mains', 'USB') and o == '1' for t, o, s in L)
+
+
+def plan_agrandir(dev, disque):
+    """Calcule le nouveau decoupage. Ne modifie rien."""
+    if not shutil.which('sfdisk') or not shutil.which('resize2fs'): raise Refus('il manque un outil dans cette version de Batocera')
+    T = table(disque); P = T['partitions']; ss = T['ss']; reel = os.path.realpath(dev)
+    i = next((i for i, p in enumerate(P) if os.path.realpath(p['node']) == reel), None)
+    if i is None: raise Refus('partition des jeux introuvable dans le découpage')
+    if T.get('label') not in ('gpt', 'dos') or any(str(p.get('type')).lower() in ('5', 'f', '85') for p in P): raise Refus('ce type de découpage n\'est pas pris en charge')
+    p = P[i]; deb, taille = p['start'] * ss, p['size'] * ss; fin0 = deb + taille
+    lim = P[i + 1]['start'] * ss if i + 1 < len(P) else T['octets'] - (MIO if T['label'] == 'gpt' else 0)
+    if T['label'] == 'dos': lim = min(lim, (2 ** 32 - 1) * ss)
+    fin = max(fin0, lim // MIO * MIO); D, sys_, avant, fat, nv = 0, None, 0, None, 0
+    if fin - fin0 < 16 * MIO: fin = fin0
+    if i and any(m[1] == BOOT and os.path.realpath(m[0]) == os.path.realpath(P[i - 1]['node']) for m in mounts()):
+        s = P[i - 1]; sd, avant = s['start'] * ss, s['size'] * ss; f = fat32(s['node'], avant)
+        nv = max(SYS_MIN, f['dernier'] + SYS_MARGE, f['mini']); u = GIO if SYS_MIN >= GIO else MIO; nv = -(-nv // u) * u
+        nd = -(-(sd + nv) // MIO) * MIO
+        if deb - nd >= GAIN_MIN: D, sys_, fat, nv = deb - nd, s['node'], f, nd - sd
+    x = (superbloc(p['node']) or {}).get('occupe', taille); reste = taille - x if 0 < x < taille else 0   # partition deja agrandie, mais pas l'espace des jeux
+    if reste < GAIN_MIN: reste = 0
+    if D + fin - fin0 + reste < GAIN_MIN: raise Refus('il n\'y a pas de place inutilisée à récupérer')
+    return {'disque': disque, 'id': T.get('id'), 'octets': T['octets'], 'dev': p['node'], 'ss': ss, 'sign': signature(T), 'deb': deb, 'taille': taille, 'decal': D, 'fin': fin, 'gain': D + fin - fin0 + reste, 'espace': x if reste else taille,
+            'sys': sys_, 'sys_avant': avant, 'sys_apres': nv if D else avant, 'fat': fat}
+
+
+def avance_lire():
+    """Deux emplacements ecrits a tour de role : une coupure pendant l'ecriture laisse toujours l'autre intact."""
+    L = []
+    try: b = open(AVANCE, 'rb').read()
+    except OSError: return None
+    for i in (0, 1):
+        s = b[i * 4096:i * 4096 + 4096].rstrip(b'\0')
+        if len(s) > 65 and hashlib.sha256(s[65:]).hexdigest().encode() == s[:64]: L.append(json.loads(s[65:]))
+    return max(L, key=lambda j: j['seq']) if L else None
+
+
+def avance_ecrire(j):
+    j['seq'] = j.get('seq', 0) + 1; s = json.dumps(j).encode(); s = (hashlib.sha256(s).hexdigest().encode() + b'\n' + s)
+    if len(s) > 4096: raise OSError('fiche de suivi trop longue')
+    f = os.open(AVANCE, os.O_RDWR)
+    try: os.pwrite(f, s.ljust(4096, b'\0'), j['seq'] % 2 * 4096); os.fsync(f)
+    finally: os.close(f)
+
+
+class Disque:
+    """Lecture et ecriture directes, sans passer par la memoire de Linux : la relecture vient bien du disque."""
+    def __init__(self, chemin):
+        self.b = mmap.mmap(-1, BLOC); self.v = memoryview(self.b)
+        try: self.f = os.open(chemin, os.O_RDWR | os.O_DIRECT)
+        except OSError as e:
+            if e.errno != 22: raise
+            self.f = os.open(chemin, os.O_RDWR)
+
+    def lire(self, o, n):
+        k = 0
+        while k < n:
+            r = os.preadv(self.f, [self.v[k:n]], o + k)
+            if r <= 0: raise OSError(5, 'lecture interrompue')
+            k += r
+
+    def ecrire(self, o, n):
+        k = 0
+        while k < n:
+            r = os.pwritev(self.f, [self.v[k:n]], o + k)
+            if r <= 0: raise OSError(5, 'écriture interrompue')
+            k += r
+
+    def somme(self, n): return zlib.crc32(self.v[:n])
+    def vider(self): os.fsync(self.f)
+    def fermer(self): os.close(self.f)
+
+
+def retrouver(j):
+    """Les noms /dev/sdX peuvent changer d'un demarrage a l'autre : le disque est reconnu a son identifiant."""
+    L = []
+    for n in sorted(os.listdir('/sys/block')):
+        if n.startswith(('loop', 'ram', 'zram', 'sr', 'dm-')): continue
+        try: T = table('/dev/' + n)
+        except (Refus, OSError): continue
+        if T.get('id') == j['id'] and T['octets'] == j['octets']: L.append(('/dev/' + n, {numero(p['node']): p['node'] for p in T['partitions']}))
+    if len(L) > 1:
+        b = [os.path.realpath(m[0]) for m in mounts() if m[1] == BOOT]; L = [x for x in L if any(os.path.realpath(n) in b for n in x[1].values())]
+    if len(L) != 1: return False
+    j['disque'], N = L[0]
+    for k in ('dev', 'sys'):
+        if j[k]:
+            if numero(j[k]) not in N: return False
+            j[k] = N[numero(j[k])]
+    return True
+
+
+def fat_taille(dev, secteurs, bs):
+    """Change la taille annoncee par la FAT32 (un seul secteur, puis sa copie). Aucun fichier n'est touche."""
+    f = os.open(dev, os.O_RDWR)
+    try:
+        b = bytearray(os.pread(f, bs, 0)); struct.pack_into('<I', b, 32, secteurs); os.pwrite(f, b, 0); os.fsync(f)
+        k = struct.unpack_from('<H', b, 50)[0]
+        if 0 < k < 32:
+            c = bytearray(os.pread(f, bs, k * bs))
+            if c[82:87] == b'FAT32': struct.pack_into('<I', c, 32, secteurs); os.pwrite(f, c, k * bs); os.fsync(f)
+    finally: os.close(f)
+
+
+def decouper(j):
+    """Ecrit la nouvelle table ; tout le reste (noms, identifiants, types) est garde."""
+    T = table(j['disque']); ss = j['ss']; nd = (j['deb'] - j['decal']) // ss; nt = (j['fin'] - j['deb'] + j['decal']) // ss
+    c = {p['node']: (p['start'], p['size']) for p in T['partitions']}
+    if c.get(j['dev']) == (nd, nt): return
+    if signature(T) != j['sign']: raise Grave('le découpage du disque a changé')
+    c, t = sh('sfdisk', '-d', j['disque']); L = []
+    for l in t.splitlines():
+        n = l.split(' : ')[0].strip()
+        if re.match(r'(first|last)-lba', l): continue
+        if n == j['dev']: l = re.sub(r'start=\s*\d+', 'start=%d' % nd, re.sub(r'size=\s*\d+', 'size=%d' % nt, l))
+        elif n == j['sys']: l = re.sub(r'size=\s*\d+', 'size=%d' % (j['sys_apres'] // ss), l)
+        L.append(l)
+    r = subprocess.run(['sfdisk', '--no-reread', '--no-tell-kernel', '--force', '--wipe', 'never', '--wipe-partitions', 'never', j['disque']], input=('\n'.join(L) + '\n').encode(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+    os.sync(); v = {p['node']: (p['start'], p['size']) for p in table(j['disque'])['partitions']}
+    if v.get(j['dev']) != (nd, nt): raise Grave('le nouveau découpage n\'a pas été accepté : ' + r.stdout.decode('utf-8', 'replace')[-200:])
+
+
+def verifier_ext(t, dev, *o):
+    c, txt = t.fsck(dev, '-f', *(o or ('-p',))); return c
+
+
+def deplacer(t, j, noter):
+    d = Disque(j['disque']); S, D, N = j['deb'], j['decal'], j['taille']; x = j['x']; t0, x0 = time.time(), x
+    try:
+        while x < N:
+            n = min(PORTION, N - x)
+            for essai in range(3):
+                try:
+                    C, k = [], 0
+                    while k < n:
+                        m = min(BLOC, n - k); d.lire(S + x + k, m); C.append(d.somme(m)); d.ecrire(S - D + x + k, m); k += m
+                        t.pct = 100 * (x + k / 2) / N
+                    d.vider(); k = 0
+                    for s in C:
+                        m = min(BLOC, n - k); d.lire(S - D + x + k, m)
+                        if d.somme(m) != s: raise OSError(5, 'portion mal écrite')
+                        k += m; t.pct = 100 * (x + n / 2 + k / 2) / N
+                    break
+                except OSError as e:
+                    t.note('Portion à %s, essai %d : %s' % (octets(x), essai + 1, e))
+                    if essai == 2: raise
+            x += n; j['x'] = x; noter(j)
+            v = (x - x0) / max(.1, time.time() - t0); t.phase = 'Déplacement des jeux : %s sur %s' % (octets(x), octets(N))
+            if x // PORTION % 8 == 0 or x == N: t.note('%s déplacés et relus (%s/s)' % (octets(x), octets(v)))
+    finally: d.fermer()
+
+
+def agrandir(t, j, noter):
+    """Rend 'redemarrer' ou None (fini). Refus = rien n'a change ; Grave = garder le travail et reprendre."""
+    if j['phase'] == 'pret':
+        t.etape(0); t.phase = 'Contrôle avant de commencer'
+        j['essais'] = j.get('essais', 0) + 1; noter(j)
+        if j['essais'] > 3: raise Refus('trois départs sans succès')
+        if mounted(j['dev']): raise Refus('la partition des jeux est déjà ouverte')
+        n = plan_agrandir(j['dev'], j['disque'])
+        if n['sign'] != j['sign'] or n['decal'] != j['decal'] or n['fin'] != j['fin']: raise Refus('le disque a changé depuis la demande')
+        c = verifier_ext(t, j['dev'])
+        if c > 1: raise Refus('la partition des jeux a des erreurs. Lance d\'abord une analyse complète, puis Réparer')
+        with open(DIR + '/decoupage-avant.txt', 'w') as f: f.write(sh('sfdisk', '-d', j['disque'])[1]); f.flush(); os.fsync(f.fileno())
+        if j['decal']:
+            d = Disque(j['disque'])
+            try:   # tout ce qui sera lu apres le point de non-retour est lu une premiere fois ici
+                x = max(0, min(j['decal'], j['taille']) - PORTION); a = x; t.etape(0)
+                while x < j['taille']:
+                    m = min(BLOC, j['taille'] - x); d.lire(j['deb'] + x, m); x += m; t.phase = 'Essai de lecture du disque'; t.pct = 100 * (x - a) / (j['taille'] - a)
+                # et la zone d'arrivee doit accepter l'ecriture
+                z = j['deb'] - MIO; d.lire(z, MIO); s = d.somme(MIO); d.ecrire(z, MIO); d.vider(); d.lire(z, MIO)
+                if d.somme(MIO) != s: raise Refus('le disque n\'enregistre pas correctement')
+            except OSError as e: raise Refus('le disque a un défaut de lecture (%s)' % e)
+            finally: d.fermer()
+            f = j['fat']
+            try: fat_taille(j['sys'], j['sys_apres'] // f['bs'], f['bs'])
+            except OSError as e: raise Refus('la partition système ne peut pas être ajustée (%s)' % e)
+        j['phase'], j['x'] = ('copie' if j['decal'] else 'table'), 0; noter(j)
+    if j['phase'] == 'copie':
+        if signature(table(j['disque'])) != j['sign']: raise Grave('le découpage du disque a changé')
+        t.etape(1); t.phase = 'Reprise du déplacement' if j['x'] else 'Déplacement des jeux'
+        try: deplacer(t, j, noter)
+        except OSError as e:
+            if j['x'] + PORTION > j['decal']: raise Grave(str(e))   # l'ancien emplacement est entame : on ne peut que continuer
+            fat_taille(j['sys'], j['fat']['secteurs'], j['fat']['bs'])
+            raise Refus('le disque a renvoyé une erreur (%s). Tout est resté à sa place' % e)
+        j['phase'] = 'table'; noter(j)
+    if j['phase'] == 'table':
+        t.etape(2); t.phase = 'Nouveau découpage du disque'; decouper(j); j['phase'] = 'agrandir'; j['essais'] = 0; noter(j); t.pct = 100.0
+        return 'redemarrer'
+    if j['phase'] == 'agrandir':
+        t.etape(3); t.phase = 'Contrôle après déplacement'; j['essais'] = j.get('essais', 0) + 1; noter(j)
+        n = os.path.basename(os.path.realpath(j['dev'])); vu = int(rd('/sys/class/block/%s/start' % n, '-1')) * 512
+        if vu != j['deb'] - j['decal']:
+            decouper(j)
+            if j['essais'] > 3: raise Grave('le nouveau découpage n\'est pas pris en compte')
+            return 'redemarrer'
+        c = verifier_ext(t, j['dev'])
+        if c > 1: c = verifier_ext(t, j['dev'], '-y')
+        if c > 1: raise Grave('la partition des jeux ne passe pas le contrôle (code %d)' % c)
+        t.etape(3); t.phase = 'Agrandissement de l\'espace des jeux'; m = '/tmp/agrandir'; os.makedirs(m, exist_ok=True); ok = False
+        if not sh('mount', '-t', 'ext4', j['dev'], m)[0]:   # partition ouverte : Linux protege l'operation par son journal
+            c, s = sh('resize2fs', j['dev'], t=3600); t.note(s); ok = not c; os.sync(); sh('umount', m)
+        if not ok and not mounted(j['dev']):   # refus de Linux (vieille fiche interne abimee, sans gravite) : l'outil la refait partition fermee
+            c = verifier_ext(t, j['dev'])
+            if c > 1: c = verifier_ext(t, j['dev'], '-y')
+            if c > 1: raise Grave('la partition des jeux ne passe pas le contrôle (code %d)' % c)
+            t.etape(3); t.phase = 'Agrandissement, partition fermée'; c, s = sh('resize2fs', j['dev'], t=86400); t.note(s); ok = not c
+        t.etape(4); c = verifier_ext(t, j['dev'], '-n'); j['phase'] = 'fini'; noter(j)
+        if c: c = verifier_ext(t, j['dev'], '-y')
+        t.extra.update(complete=True, compte=(superbloc(j['dev']) or {}).get('erreurs', 0))
+        if c > 1: return t.fin('erreurs', 'Les jeux sont déplacés, mais il reste des erreurs. Lance une analyse complète.', plan='standard') and None
+        if not ok: return t.fin('saine', 'Les jeux sont intacts, mais l\'espace n\'a pas pu être agrandi.') and None
+        t.fin('saine', 'Espace des jeux agrandi de %s. Tout a été relu et contrôlé.' % octets(j['gain']))
+
+
+def programmer_agrandir(p, plan):
+    if os.path.exists(HOOK): raise OSError('un script de démarrage est déjà installé (preshare.sh)')
+    with BootRW():
+        with open(os.path.abspath(__file__), encoding='utf-8') as f: put(DIR + '/partitions.py', f.read())
+        with open(AVANCE, 'wb') as f: f.write(bytes(8192)); f.flush(); os.fsync(f.fileno())
+        avance_ecrire({**plan, 'phase': 'pret', 'uuid': p['uuid']}); put(JOB, {'genre': 'agrandir', 'uuid': p['uuid']})
+        put(HOOK, '#!/bin/bash\n# %s\n[ "$1" = start ] && python3 "%s/partitions.py" boot >/tmp/partitions-boot.log 2>&1\nexit 0\n' % (MARK, DIR))
+
+
+def redemarrer_dur():
+    os.sync(); sh('mount', '-o', 'remount,ro', BOOT); os.sync(); sh('reboot', '-f'); time.sleep(20)
+    with open('/proc/sysrq-trigger', 'w') as f: f.write('b')
+
+
+def eteindre_dur():
+    os.sync(); sh('mount', '-o', 'remount,ro', BOOT); os.sync(); sh('poweroff', '-f'); time.sleep(20)
+    with open('/proc/sysrq-trigger', 'w') as f: f.write('o')
+
+
+def boot_agrandir():
+    """Le crochet reste en place jusqu'a la fin : c'est lui qui reprend le travail apres une coupure."""
+    j = avance_lire(); suite, grave = None, ''
+    with BootRW():
+        if not j or j['phase'] == 'fini': os.replace(HOOK, DIR + '/preshare-execute.txt'); return
+        vu = False
+        for _ in range(30):
+            vu = retrouver(j)
+            if vu: break
+            time.sleep(1)
+        t = Travail('Agrandir l\'espace des jeux', ETAPES_G); fb = Fb(); R = {}
+
+        def run():
+            try:
+                if not vu: raise (Refus if j['phase'] == 'pret' else Grave)('le disque des jeux est introuvable, ou présent en double')
+                R['suite'] = agrandir(t, j, avance_ecrire)
+            except Refus as e: t.fin('echec', 'Rien n\'a été déplacé : %s.' % e)
+            except Exception as e:
+                if j['phase'] == 'pret': t.fin('echec', 'Rien n\'a été déplacé : %s' % e)
+                else: R['grave'] = str(e); t.note('ARRÊT : %s' % e)
+        t.note('== PARTITIONS 1.4 (Modif 070) : agrandir : %s : %s ==' % (j['phase'], quand(time.time())))
+        t.fil = threading.Thread(target=run, daemon=True); t.fil.start()
+        while t.fil.is_alive(): fb.montrer(lambda c: c.travail(t, True)); t.fil.join(0.4)
+        suite, grave = R.get('suite'), R.get('grave', '')
+        if not suite and not grave: os.replace(HOOK, DIR + '/preshare-execute.txt')
+        elif os.path.exists(REP) and j['phase'] in ('table', 'agrandir'): t.log = rd(REP).splitlines()[-300:] + t.log
+        if suite or grave: put(REP, '\n'.join(t.log[-600:]) + '\n')
+
+        def fin(c):
+            c.cadre(t.titre)
+            if grave: c.para('Le déplacement s\'est arrêté : %s.\nTes jeux ne sont pas perdus : le travail reprendra où il en est.\nLa machine va s\'éteindre. Vérifie les câbles du disque, puis rallume-la. Ne branche pas ce disque ailleurs avant la fin.' % grave, c.m, c.px(130), 26, JAUNE, c.w - 2 * c.m)
+            elif suite: c.para('Le plus long est fait. La machine redémarre pour terminer.', c.m, c.px(130), 26, BLANC, c.w - 2 * c.m)
+            else: y = c.resultat(t); c.txt('Démarrage de Batocera…', c.m, y + c.px(10), 22, GRIS)
+        fb.montrer(fin)
+    if not suite and not grave:
+        avant = rd(REP).splitlines() if t.verdict == 'saine' else []; t.log = avant[-300:] + t.log; enregistrer(t, j['uuid'], public=False)
+    time.sleep(float(E('T_PAUSE', '60' if grave else '5')))
+    if grave: eteindre_dur()
+    if suite: redemarrer_dur()
 
 
 # ---------- dessin ----------
@@ -560,6 +885,7 @@ class Fb:
 
 
 def boot():
+    if (load(JOB, None) or {}).get('genre') == 'agrandir': return boot_agrandir()
     with BootRW():
         os.replace(HOOK, DIR + '/preshare-execute.txt')  # retire AVANT le travail : jamais de boucle
         j = load(JOB, None)
@@ -592,7 +918,7 @@ class App:
         self.confirme = None; publier(); self.relire()
 
     def relire(self):
-        self.parts = partitions(); self.disques = {}
+        self.parts = partitions(); self.disques = {}; self.plan = None
         for p in self.parts:
             if p['disque'] not in self.disques: self.disques[p['disque']] = {'modele': p.get('modele', ''), **smart(p['disque'])}
         if self.p: self.p = next((q for q in self.parts if q['dev'] == self.p['dev']), None)
@@ -611,12 +937,33 @@ class App:
                 a.append(('Analyse complète', 'Redémarre la Batocera, puis contrôle avant l\'ouverture. Aucune réparation.' if p['montee'] else 'Partition libre : contrôle immédiat, sans réparation.', self.complete))
                 b = self.blocage(p, r)
                 a.append(('Réparer', b or self.resume(p, r), None if b else self.demander))
+                if p['systeme']:
+                    try: g = plan_agrandir(p['dev'], p['disque']) if self.plan is None else self.plan
+                    except (Refus, OSError) as e: g = str(e)
+                    self.plan = g; b = g if isinstance(g, str) else self.garde(p)
+                    a.append(('Agrandir l\'espace des jeux', ('Impossible : ' + b + '.' if isinstance(g, str) else b) if b else '%s inutilisés à récupérer, sans effacer tes jeux.' % octets(g['gain']), None if b else self.demander_agr))
             a.append(('Dernier rapport', 'Texte complet du dernier contrôle.', self.rapport if os.path.exists(REP) else None))
             return a + [('Retour', '', self.retour)]
         if self.vue == 'confirme': return [('NON, revenir', '', self.retour), ('OUI, réparer maintenant', '', self.lancer_rep)]
+        if self.vue == 'agrandir': return [('NON, revenir', '', self.retour), ('OUI, agrandir maintenant', '', self.lancer_agr)]
         if self.vue == 'resultat': return [('Voir le rapport', '', self.rapport), ('Continuer', '', self.apres)]
         if self.vue == 'message': return [('Continuer', '', self.apres)]
         return []
+
+    def garde(self, p):
+        d = self.disques.get(p['disque'], {}).get('etat')
+        if d in ('EN PANNE', 'EN DANGER') or self.phys: return 'Bloqué : le disque montre des défauts. Copie tes fichiers et change-le.'
+        if self.attente: return 'Bloqué : un travail est déjà prévu au redémarrage.'
+        if p['statut'] == 'ERREURS': return 'Bloqué : répare d\'abord cette partition.'
+        if batterie(): return 'Bloqué : branche l\'ordinateur sur le secteur.'
+        return ''
+
+    def demander_agr(self): self.vue, self.sel = 'agrandir', 0
+
+    def lancer_agr(self):
+        try: programmer_agrandir(self.p, plan_agrandir(self.p['dev'], self.p['disque']))
+        except (Refus, OSError) as e: return self.dire('Impossible de préparer le travail : %s.\nRien n\'a été modifié.' % e)
+        self.partir()
 
     def blocage(self, p, r):
         d = self.disques.get(p['disque'], {}).get('etat')
@@ -641,7 +988,7 @@ class App:
         if self.vue == 'travail': return self.stop()
         if self.vue == 'rapport': self.vue = self.avant
         elif self.vue in ('resultat', 'message'): self.apres()
-        elif self.vue == 'confirme': self.vue, self.sel = 'detail', 0
+        elif self.vue in ('confirme', 'agrandir'): self.vue, self.sel = 'detail', 0
         elif self.vue == 'detail': self.vue, self.sel, self.p = 'accueil', 0, None
 
     def stop(self):
@@ -667,6 +1014,9 @@ class App:
     def redemarrer(self, genre, plan=None, k=None):
         try: programmer(genre, self.p, plan, k)
         except OSError as e: return self.dire('Impossible de préparer le travail : %s.\nRien n\'a été modifié.' % e)
+        self.partir()
+
+    def partir(self):
         self.vue = 'depart'; self.dessiner(); self.pg.display.flip(); time.sleep(float(E('T_PAUSE', '4')))
         sh('reboot'); self.go = False
 
@@ -733,6 +1083,13 @@ class App:
             t += 'Une réparation ne s\'annule pas. As-tu copié ailleurs ce que tu ne veux pas perdre ?\n'
             t += 'La Batocera va redémarrer. Ne coupe pas le courant.' if p['montee'] else 'Ne débranche pas le disque pendant l\'opération.'
             y = c.para(t, x, c.px(120), 24, BLANC, L); self.liste(A, x, y + c.px(24), L, self.sel, 64)
+        elif self.vue == 'agrandir':
+            g = self.plan; c.cadre('Agrandir l\'espace des jeux', aide); t = 'Espace des jeux : %s, puis %s.\n' % (octets(g.get('espace', g['taille'])), octets(g.get('espace', g['taille']) + g['gain']))
+            if g['decal']: t += 'Partition système : %s, puis %s. De quoi garder de la place pour les mises à jour.\n' % (octets(g['sys_avant']), octets(g['sys_apres']))
+            t += 'Tous tes jeux sont déplacés puis relus : compte %s. La machine redémarre deux fois.\n' % ('de %d à %d heures' % (max(1, g['taille'] // (300 * GIO)), max(2, -(-g['taille'] // (100 * GIO)))) if g['taille'] > 90 * GIO else 'une heure ou moins') if g['decal'] else 'C\'est l\'affaire de quelques minutes. La machine redémarre deux fois.\n'
+            t += 'Une coupure de courant n\'abîme rien : le travail reprend tout seul. Ne coupe quand même pas la machine.\n'
+            t += 'Aucun outil ne protège d\'un disque qui tombe en panne : as-tu une copie de ce que tu ne veux pas perdre ?'
+            y = c.para(t, x, c.px(112), 23, BLANC, L); self.liste(A, x, y + c.px(20), L, self.sel, 64)
         elif self.vue == 'resultat':
             c.cadre(self.t.titre, aide); self.liste(A, x, c.resultat(self.t), L, self.sel, 64)
         elif self.vue == 'message':

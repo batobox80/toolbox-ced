@@ -1,5 +1,5 @@
 #!/bin/bash
-# Collection pour Batocera 1.7 (Modif 048) - regroupe les roms, medias et scraps de plusieurs Batocera
+# Collection pour Batocera 1.9 (Modif 075) - regroupe les roms, medias et scraps de plusieurs Batocera
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/collection; mkdir -p "$D"
@@ -14,7 +14,7 @@ exit 0
 import concurrent.futures, copy, errno, glob, hashlib, json, os, re, shutil, socket, subprocess, sys, threading, time, unicodedata, fcntl
 import xml.etree.ElementTree as ET
 
-VERSION = '1.7'
+VERSION = '1.9'
 E = os.environ.get
 ROMS = E('T_ROMS', '/userdata/roms'); DIR = E('T_DIR23', '/userdata/system/collection'); TMP = E('T_TMP', '/tmp/collection'); MEDIA = E('T_MEDIA', '/media')
 CONF, ETAT, PLAN, CONNUS, ACCES, STOP = (DIR + '/' + x for x in ('config.json', 'etat.json', 'plan.json', 'connus.json', 'acces', 'stop'))
@@ -47,6 +47,16 @@ def ecrire(p, d, prive=False):
     q = '%s.%d-%d.tmp' % (p, os.getpid(), threading.get_ident())   # un nom par programme : deux ecritures en meme temps ne se genent plus
     with os.fdopen(os.open(q, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600 if prive else 0o644), 'w', encoding='utf-8') as f: f.write(d if isinstance(d, str) else json.dumps(d))
     os.replace(q, p)
+
+
+def vif(): return TMP + '/' + ETAT.strip('/').replace('/', '_')   # etat du moment, en memoire : pas deux ecritures par seconde sur la carte SD
+def dire(e, force=True):
+    if not force: return ecrire(vif(), e)
+    ecrire(ETAT, e)
+    try: os.remove(vif())
+    except OSError: pass
+def lire_etat(d):
+    a, b = lire(ETAT, None), lire(vif(), None); return d if a is None and b is None else b if b and (b.get('vu') or 0) > ((a or {}).get('vu') or 0) else a if a is not None else d
 
 
 def passerelle():
@@ -156,12 +166,15 @@ def erreur_reseau(s):
 def autre(c): return {'hote': c['cible'], 'utilisateur': c['cible_utilisateur'], 'partage': c['cible_partage']}
 
 
+# le "mount" simplifie de certaines Batocera (Raspberry, version 35) ignore le fichier d'identifiants : on appelle directement mount.cifs
+CIFS = ('mount.cifs',) if shutil.which('mount.cifs') else ('mount', '-t', 'cifs')
 def connecter(c, mdp, ou=MONTAGE):
     demonter(ou); os.makedirs(ou, exist_ok=True); p = identifiants(c, mdp); s = ''
     try:
         for v in ('3.0', '2.0', '1.0'):
-            r, s2 = sh('mount', '-t', 'cifs', '//%s/%s' % (c['hote'], c['partage']), ou, '-o', ('credentials=' + p if c['utilisateur'] else 'guest') + ',iocharset=utf8,vers=' + v, t=25)
+            r, s2 = sh(*CIFS, '//%s/%s' % (c['hote'], c['partage']), ou, '-o', ('credentials=' + p if c['utilisateur'] else 'guest') + ',iocharset=utf8,vers=' + v, t=25)
             if r == 0: return
+            print('connexion', c['hote'], 'version', v, ':', ' / '.join(s2.splitlines()[:2])[:200], flush=True)   # jamais l'identifiant
             s = s if re.search(r'error\((13|2)\)', s) else s2
     finally: os.remove(p)
     raise Souci(erreur_reseau(s))
@@ -480,7 +493,7 @@ class Travail(Doublons):
         s.disque = os.path.dirname(s.dst) if sens == 'distante' else s.dest.m if sens == 'sauver' else ROMS
         try: s.bloc = max(4096, min(os.statvfs(s.disque).f_frsize, MO))
         except OSError: s.bloc = 4096
-        s.tous = lire(CONNUS, {}); s.connus = s.tous.setdefault(s.idd, {}); s.verrou = s.dest.base + '/.verrou.json'; s.tverrou = 0
+        s.tous = lire(CONNUS, {}); s.connus = s.tous.setdefault(s.idd, {}); s.verrou = s.dest.base + '/.verrou.json'; s.tverrou = 0; s.tconnus = time.time()
 
     def noter(s, force=False, **k):
         s.e.update(k); t = time.time()
@@ -494,7 +507,7 @@ class Travail(Doublons):
                 s.tverrou = t
                 try: ecrire(s.verrou, {'machine': s.c['machine'], 'n': t})
                 except OSError: pass
-        s.e['erreurs'] = len(s.erreurs); s.e['vu'] = t; ecrire(ETAT, s.e); m = s.e['etat']
+        s.e['erreurs'] = len(s.erreurs); s.e['vu'] = t; dire(s.e, force); m = s.e['etat']
         if m in ('analyse', 'doublons'): dmd(s.c, 'Analyse', 100 * s.e['nfait'] // max(1, s.e['ntotal']))
         elif m == 'copie': dmd(s.c, 'Attente' if 'attends' in s.e['phase'] else {'sauver': 'Sauve', 'recuperer': 'Recup'}.get(s.sens, 'Envoi'), 100 * s.e['fait'] // max(1, s.e['total']), 'attente' if 'attends' in s.e['phase'] else 'marche')
         elif m not in ('ranger', 'remettre'): dmd(s.c, 'Termine' if m == 'fini' else 'Analyse', 100, 'fini')
@@ -502,7 +515,8 @@ class Travail(Doublons):
     def rater(s, rel, e):
         with s.v: s.erreurs.append('%s : %s' % (rel, e.strerror if isinstance(e, OSError) and e.strerror else e))
 
-    def garder_connus(s): ecrire(CONNUS, s.tous)
+    def garder_connus(s, mini=0):
+        if time.time() - s.tconnus >= mini: ecrire(CONNUS, s.tous); s.tconnus = time.time()
 
     # ----- comparaison
     def analyser(s):
@@ -574,8 +588,8 @@ class Travail(Doublons):
                     try: s.essayer(lambda: s.fusionner(sy, noms[sy]))
                     except (OSError, ET.ParseError, Source) as e: s.rater(sy + '/gamelist.xml', e)
                     s.e['phase'] = 'Copie'
-                s.garder_connus()
-        s.noter(True, phase='Écriture finale', fichier=''); os.sync(); s.finir()
+                s.garder_connus(60)
+        s.noter(True, phase='Écriture finale', fichier=''); s.garder_connus(); os.sync(); s.finir()
 
     def essayer(s, f):
         """coupure du reseau ou du disque : on attend son retour jusqu'a dix minutes"""
@@ -784,7 +798,7 @@ def travailler(mode, sens):
     os.makedirs(DIR, exist_ok=True); t = None; garde = open(DIR + '/.travail', 'w')
     try: fcntl.flock(garde, fcntl.LOCK_EX | fcntl.LOCK_NB)   # un seul travail a la fois
     except OSError: return
-    ecrire(ETAT, {**lire(ETAT, {}), 'mode': mode, 'sens': sens, 'etat': mode, 'pid': os.getpid(), 'phase': 'Préparation'})
+    dire({**lire(ETAT, {}), 'mode': mode, 'sens': sens, 'etat': mode, 'pid': os.getpid(), 'phase': 'Préparation'})
     try: os.nice(10)
     except OSError: pass
     if os.path.exists(STOP): os.remove(STOP)
@@ -798,7 +812,7 @@ def travailler(mode, sens):
                 try:
                     if lire(t.verrou, {}).get('machine') == t.c['machine']: os.remove(t.verrou)   # jamais le verrou d'une autre Batocera
                 except OSError: pass
-        ecrire(ETAT, e); dmd(config(), 'Erreur' if etat == 'erreur' else 'Arrete', 100 * e.get('fait', 0) // max(1, e.get('total', 1)), 'erreur' if etat == 'erreur' else 'fini')
+        dire(e); dmd(config(), 'Erreur' if etat == 'erreur' else 'Arrete', 100 * e.get('fait', 0) // max(1, e.get('total', 1)), 'erreur' if etat == 'erreur' else 'fini')
     try: t = Travail(mode, sens); {'analyse': t.analyser, 'copie': t.copier, 'doublons': t.chercher, 'ranger': t.ranger, 'remettre': t.remettre}[mode]()
     except Arret: fin('arrete', 'Arrêté. Rien n\'est perdu.' if sens == 'doublons' else 'Arrêté. Ce qui est déjà copié est gardé, et la prochaine fois l\'outil reprendra où il en était.')
     except Souci as e: fin('erreur', str(e))
@@ -957,7 +971,7 @@ class App:
 
     # ----- etat du travail de fond
     def lire_etat(self):
-        if time.time() - self.tetat > .4: self.tetat = time.time(); self.e = lire(ETAT, self.e)
+        if time.time() - self.tetat > .4: self.tetat = time.time(); self.e = lire_etat(self.e)
 
     def voir_resultat(self): self.aller('resultat'); ecrire(DIR + '/vu.json', self.e.get('vu'))
 
@@ -968,7 +982,7 @@ class App:
         except (OSError, KeyError): return False
 
     def demarrer(self, mode, sens):
-        self.e = {'etat': mode, 'pid': 0, 'phase': 'Préparation', 'mode': mode, 'sens': sens, 'fait': 0, 'total': 0}; os.makedirs(DIR, exist_ok=True); ecrire(ETAT, self.e)
+        self.e = {'etat': mode, 'pid': 0, 'phase': 'Préparation', 'mode': mode, 'sens': sens, 'fait': 0, 'total': 0}; os.makedirs(DIR, exist_ok=True); dire(self.e)
         with open(DIR + '/moteur.log', 'a' if os.path.exists(DIR + '/moteur.log') and os.path.getsize(DIR + '/moteur.log') < MO else 'w') as f:
             p = subprocess.Popen([sys.executable, os.path.abspath(__file__), mode, sens, 'fond'], stdout=f, stderr=f, stdin=subprocess.DEVNULL, start_new_session=True)
         self.lance = p; self.e['pid'] = p.pid; self.tlance = time.time(); self.aller('travail')
@@ -1165,7 +1179,7 @@ class App:
 
     def retour(self):
         if self.vue == 'groupe': i = self.ig; self.aller('doublons'); self.sel = next(k for k, a in enumerate(self.actions()) if a[3].__defaults__ == (i,)); return
-        if self.vue in ('analyse', 'doublons'): self.e = {}; ecrire(ETAT, {})   # analyse vue et refusee
+        if self.vue in ('analyse', 'doublons'): self.e = {}; dire({})   # analyse vue et refusee
         p = {'reseau': ('dest', len(getattr(self, 'usb', []))), 'partages': ('dest', 0), 'lecteurs': ('dest', 0), 'dest': ('accueil', 4), 'autres': ('accueil', 2), 'contenu': ('accueil', 5), 'consoles': ('accueil', 6), 'doublons': ('accueil', 3), 'sur': ('doublons', 0), 'detail': ('analyse', 0), 'erreurs': ('analyse' if self.e.get('etat') == 'analyse_finie' else 'resultat', 0)}.get(self.vue, ('accueil', 0))
         self.aller(p[0]); self.sel = p[1]
 
@@ -1332,7 +1346,7 @@ class App:
             elif self.e.get('etat') in ('fini', 'erreur', 'arrete'): self.voir_resultat()
             elif not self.actif() and time.time() - getattr(self, 'tlance', 0) > (6 if self.e.get('pid') else 90): self.e = {**self.e, 'etat': 'interrompu'}; self.aller('resultat')
         elif self.vue == 'resultat' and self.e.get('etat') == 'interrompu':   # le travail tournait encore : on le retrouve
-            x = lire(ETAT, {}); garde, self.e = self.e, x
+            x = lire_etat({}); garde, self.e = self.e, x
             if self.actif(): self.vue = 'travail'
             elif x.get('etat') == 'analyse_finie': self.vue = 'travail'
             else: self.e = garde
