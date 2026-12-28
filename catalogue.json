@@ -2,8 +2,10 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "1.8",
+    "version": "1.9",
     "notes": [
+      "Image ISO corrigé sur Batocera 41 : la création ne s'arrête plus tout de suite.",
+      "Test et config manettes : l'essai des boutons et le choix final sont séparés.",
       "Nouvel outil : Test et config manettes.",
       "GitHub compte les téléchargements : un simple nombre, rien sur les personnes.",
       "Plus légère : 3 Mo de moins à télécharger, anciennes images retirées.",
@@ -29,9 +31,9 @@
     "infos": "Conseillé",
     "suite": "",
     "taille": 34198,
-    "empreinte": "451b963d30dd375d450a8710b2258f226241cbe5838cc26203cc09c4ddf50b53",
-    "compteur": "1.8/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "451b963d30dd375d450a8710b2258f226241cbe5838cc26203cc09c4ddf50b53"
+    "empreinte": "13a1708902331c80f1073aa81adc855d7e90702f8305abce6b76207226fb48a7",
+    "compteur": "1.9/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "13a1708902331c80f1073aa81adc855d7e90702f8305abce6b76207226fb48a7"
   },
   "outils": [
     {
@@ -148,26 +150,30 @@
     {
       "id": "image-iso",
       "nom": "Image ISO",
-      "version": "1.1",
+      "version": "1.4",
       "fichier": "Image ISO.sh",
       "image": "images/image-iso.png",
       "cadrage": 0,
       "court": "Ta Batocera sur une clef Ventoy",
       "texte": "Fabrique une image d'installation de ta Batocera : système, réglages, outils, thème et bios, sans les jeux.",
-      "infos": "3193 Ko  ·  Disque USB ou réseau, plus de 4 Go",
+      "infos": "4482 Ko  ·  Disque USB ou réseau, plus de 4 Go",
       "suite": "Ouvre-le pour choisir le disque et le contenu.",
       "pc64": true,
       "mini": 38,
       "notes": [
+        "Le nom de l'image indique la place qu'elle prend une fois installée.",
+        "Les jeux Steam et les caches des applications restent toujours en dehors de l'image.",
+        "Corrigé sur Batocera 41 : la création ne s'arrête plus avec « lzma module is not available ».",
         "Sans « Garder mes mots de passe » : copies de réglages, archives, clés d'accès, playlists et adresse du disque réseau restent aussi en dehors.",
         "Démarre en BIOS et en UEFI.",
         "Adresse réseau automatique, mots de passe retirés par défaut.",
         "Contrôle toute l'image avant d'effacer un disque."
       ],
-      "taille": 3269987,
-      "empreinte": "67e9bcd338389f1aa04c03c87de1e7882f1c0a41e7d28c8f88b2593f17911cac",
-      "compteur": "1.7/Image-ISO.sh",
-      "compteur_empreinte": "67e9bcd338389f1aa04c03c87de1e7882f1c0a41e7d28c8f88b2593f17911cac"
+      "taille": 4589744,
+      "empreinte": "a97a2ff9818b53878b5b91ae2a309ef5fa6fc9140d8e77b1b2689bd7822802b5",
+      "morceaux": 2,
+      "compteur": "1.9/Image-ISO.bin",
+      "compteur_empreinte": "e44a1b1968f3f3511b2f450caca4eb3e7182e28011fb9dbb9df1578655e75f3e"
     },
     {
       "id": "depannage",
@@ -239,26 +245,27 @@
     {
       "id": "test-config-manettes",
       "nom": "Test et config manettes",
-      "version": "1.0",
+      "version": "1.1",
       "fichier": "Test et config manettes.sh",
       "image": "images/test-config-manettes.png",
       "cadrage": 0,
       "court": "Manettes et panels d'arcade",
       "texte": "Vérifie chaque bouton, stick et levier, repère ce qui ne va pas, et dit à Batocera quel bouton fait quoi. Manettes et panels de 1 à 4 joueurs.",
-      "infos": "66 Ko  ·  Manettes et bornes",
+      "infos": "68 Ko  ·  Manettes et bornes",
       "suite": "Commence par « Tester », puis « Configurer les boutons » si besoin.",
       "desc": "Vérifie chaque bouton, stick et levier, repère ce qui ne va pas, et dit à Batocera quel bouton fait quoi. Conseil : mets Hotkey sur Select ou un bouton à part, jamais sur Start. En jeu, Hotkey + Start quitte, Hotkey + B ouvre le menu, Hotkey + Y sauvegarde, Hotkey + X recharge.",
       "notes": [
+        "Fin de la configuration en deux temps : tu essaies, puis tu choisis. Les boutons n'agissent plus des deux côtés.",
         "Test : stick qui dérive, bouton coincé ou double, levier collé, commande qui se débranche.",
         "Configuration bouton par bouton ; ce qui manque se passe en gardant un bouton appuyé.",
         "Panel d'arcade : 1 à 4 joueurs, 4 à 8 boutons, Start, Select et Hotkey, manettes en plus.",
         "Une page de conseils et de raccourcis.",
         "Rien n'est enregistré sans vérification, et « Remettre comme avant » annule tout."
       ],
-      "taille": 67795,
-      "empreinte": "b9892b92d758d905922187f27c61db58178abc96127d1e94f289eec1b1d1e2e1",
-      "compteur": "1.8/Test-et-config-manettes.sh",
-      "compteur_empreinte": "b9892b92d758d905922187f27c61db58178abc96127d1e94f289eec1b1d1e2e1"
+      "taille": 69945,
+      "empreinte": "2e0cbd27241f55eba06b44c92ededa220d2aa3966c2ea643d7c873ee1f16220d",
+      "compteur": "1.9/Test-et-config-manettes.sh",
+      "compteur_empreinte": "2e0cbd27241f55eba06b44c92ededa220d2aa3966c2ea643d7c873ee1f16220d"
     },
     {
       "id": "ajout-manettes-switch",
