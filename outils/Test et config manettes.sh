@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test et config manettes pour Batocera 1.0 (Modif 083) - essaie manettes et panels d'arcade, et regle leurs boutons
+# Test et config manettes pour Batocera 1.1 (Modif 085) - essaie manettes et panels d'arcade, et regle leurs boutons
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; L="${T_RACINE:-/userdata}/system/logs"; mkdir -p "$L"
 N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0"); T=$(mktemp /tmp/test-manette.XXXXXX) || exit 1; tail -n "+$N" "$0" > "$T"
@@ -7,9 +7,9 @@ python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 
 python3 "$T" > "$L/test-config-manettes.log" 2>&1; rm -f "$T"
 exit 0
 #__PYTHON__
-# Test et config manettes pour Batocera 1.0 (Modif 083) : essaie les manettes et les panels d'arcade, et range leurs boutons dans Batocera
+# Test et config manettes pour Batocera 1.1 (Modif 085) : essaie les manettes et les panels d'arcade, et range leurs boutons dans Batocera
 # Le test ne change rien. La configuration n'ecrit que la fiche de la manette choisie, et « Remettre comme avant » l'annule.
-import glob, json, math, os, re, subprocess, time
+import copy, glob, json, math, os, re, subprocess, time
 import xml.etree.ElementTree as ET
 VERSION = '1.0'; E = os.environ.get
 # le menu de Batocera ne relit les manettes qu'a son demarrage
@@ -503,14 +503,17 @@ PLACES = {'up': (190, 128), 'down': (190, 202), 'left': (153, 165), 'right': (22
 MENUS = ('choix', 'conception', 'config')
 
 
+CHOIX = (('Garder', VERT), ('Essayer encore', CYAN), ('Recommencer', JAUNE), ('Annuler', GRIS))
+
+
 class App:
-    QUITTER, SECOURS = .6, 6.
+    QUITTER, SECOURS, TERMINER = .6, 6., .8
 
     def __init__(s):
         os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
         import pygame as pg
         s.pg = pg; pg.display.init(); pg.font.init(); pg.joystick.init(); t = E('T_SIZE'); s.ec = pg.display.set_mode(tuple(map(int, t.split('x'))) if t else (0, 0), 0 if t else pg.FULLSCREEN)
-        pg.display.set_caption('Test et config manettes'); pg.mouse.set_visible(False); s.c = Toile(pg, s.ec); s.go = True; s.P = []; s.vue = None; s.touche = ''; s.disques = {}; s.corps = {}; s.batt = []; s.tb = 0; s.av = time.time(); s.vib = 0; s.vibp = None; s.fin = 0.; s.man = Manettes(pg); s.c.inverse = s.man.inverse; s.ecran = 'choix'; s.sel = None; s.su = lire_conception(); s.nj, s.nb, s.nm = s.su or (2, 6, 0); s.Q = []; s.cl = [None, None]; s.q = None; s.genre = 'borne'; s.essai = None; s.dit = ('', '', VERT); s.relancer = False; s.dou = 0; s.qp = None
+        pg.display.set_caption('Test et config manettes'); pg.mouse.set_visible(False); s.c = Toile(pg, s.ec); s.go = True; s.P = []; s.vue = None; s.touche = ''; s.disques = {}; s.corps = {}; s.batt = []; s.tb = 0; s.av = time.time(); s.vib = 0; s.vibp = None; s.fin = 0.; s.man = Manettes(pg); s.c.inverse = s.man.inverse; s.ecran = 'choix'; s.sel = None; s.su = lire_conception(); s.nj, s.nb, s.nm = s.su or (2, 6, 0); s.Q = []; s.cl = [None, None]; s.q = None; s.genre = 'borne'; s.essai = None; s.dit = ('', '', VERT); s.relancer = False; s.dou = 0; s.qp = None; s.fige = None; s.t_start = 0
 
     # ----- evenements
     def ajouter(s, j, t):
@@ -620,24 +623,42 @@ class App:
         elif not s.qp.la if s.ecran in ('reglage', 'valider') else False: s.message('Commande débranchée', 'Rien n\'est changé. Rebranche-la et recommence.', ROUGE)
         elif s.ecran == 'reglage':
             if not s.q.pas(t): s.message('Rien n\'est changé', 'Plus personne n\'appuyait : la configuration est abandonnée.', JAUNE)
-            elif s.q.fini(): s.essai = Pad(s.qp.j, dict(s.q.R), t); s.ecran = 'valider'; s.vsel = 0; s.t_val = t; s.neutre = False; s.avant = set()
+            elif s.q.fini(): s.essai = Pad(s.qp.j, dict(s.q.R), t); s.ecran = 'valider'; s.vsel = 0; s.essayer(t)
         elif s.ecran == 'valider':
-            p = s.essai; p.suivre(t); B = {n for n in ('left', 'right', 'up', 'down', 'a', 'b', 'start') if p.allume.get(n, 0) > .5}
+            p = s.essai; p.suivre(t); B = {n for n, v in p.allume.items() if v > .5}
             if not B: s.neutre = True
             N = B - s.avant if s.neutre else set(); s.avant = B
-            if N: s.t_val = t
-            if N & {'up', 'left'}: s.vsel = (s.vsel - 1) % 3
-            elif N & {'down', 'right'}: s.vsel = (s.vsel + 1) % 3
-            elif N & {'start'}: s.valider()   # Start seulement : les autres boutons s'essaient sans rien valider
-            elif t - s.t_val > 30: s.message('Rien n\'est changé', 'Pas de réponse avec les nouveaux boutons : les anciens sont gardés.', JAUNE)
+            if N or s.neutre and B and not s.fige: s.t_val = t
+            if not s.fige:   # essai : rien ne se choisit, seul Start garde appuye mene au choix
+                s.t_start = (s.t_start or t) if s.neutre and 'start' in B else 0
+                if s.t_start and t - s.t_start >= s.TERMINER: s.figer(); s.neutre = False; s.vsel = 0; s.t_val = t
+                elif t - s.t_val > 30: s.sans_reponse()
+            elif 'up' in N: s.vsel = (s.vsel - 1) % len(CHOIX)
+            elif 'down' in N: s.vsel = (s.vsel + 1) % len(CHOIX)
+            elif 'start' in N or 'b' in N: s.valider()
+            elif 'a' in N: s.essayer(t)
+            elif t - s.t_val > 30: s.sans_reponse()
         elif s.ecran in ('message', 'conseils'):
             for p in s.P: p.suivre(t)
             B = any(p.tenus for p in s.P if p.la); s.neutre = s.neutre or not B
             if s.neutre and B and t - s.t_msg > .5: k = s.ecran; s.menu('choix'); s.sel = 3 if k == 'conseils' else 0
 
+    def sans_reponse(s): s.message('Rien n\'est changé', 'Pas de réponse avec les nouveaux boutons : les anciens sont gardés.', JAUNE)
+
+    def essayer(s, t):
+        """a gauche : les boutons s'essaient, a droite rien ne bouge"""
+        if getattr(s, 'fige', None): s.essai.vus = set(s.fige.vus); s.essai.dirs = set(s.fige.dirs)   # les appuis du choix ne comptent pas comme essayes
+        s.fige = None; s.t_val = t; s.t_start = 0; s.neutre = False; s.avant = set()
+
+    def figer(s):
+        """a droite : le choix ; le dessin de gauche garde le resultat de l'essai et ne reagit plus"""
+        p = s.fige = copy.copy(s.essai); p.vus = set(p.vus); p.dirs = set(p.dirs); p.allume = {}; p.tenus = {}; p.force = False; p.sticks = {n: (Stick(), a, b) for n, (_, a, b) in p.sticks.items()}
+
     def valider(s):
-        if s.vsel == 1: s.configurer(s.qp, time.time()); return
-        if s.vsel == 2: s.quitter(); return
+        k = CHOIX[s.vsel][0]
+        if k == 'Recommencer': s.fige = None; s.configurer(s.qp, time.time()); return
+        if k == 'Essayer encore': s.essayer(time.time()); return
+        if k == 'Annuler': s.quitter(); return
         try: enregistrer(s.qp.j, s.q.R, {n for n, _ in s.q.L}); s.relancer = True; nom = s.qp.nom; s.relire(); s.message('C\'est enregistré dans Batocera', nom + s.quand() + ' Les autres commandes du même modèle ont les mêmes boutons.', VERT)
         except (OSError, ET.ParseError, ValueError) as e: print(repr(e), flush=True); s.message('Impossible', 'Le fichier des manettes de Batocera ne se laisse pas lire ou écrire. Rien n\'est changé.', ROUGE)
 
@@ -760,14 +781,21 @@ class App:
             c.cadre('Configurer les boutons', 'Échap : retour'); y = c.para('Appuie sur un bouton ' + ('du joueur à régler.' if bor else 'de la manette à régler.'), x, c.px(140), 30, CYAN, L); c.para('Deux commandes du même modèle partagent les mêmes réglages : une seule fois suffit pour les deux.', x, y + c.px(20), 20, GRIS, L)
             if not any(p.la for p in s.P): c.txt('Aucune commande branchée pour l\'instant.', x, y + c.px(110), 20, JAUNE)
             return
-        t = time.time(); fin = s.ecran == 'valider'; q = s.q; p = s.essai if fin else Croquis(q, t); c.cadre('Essaie tes boutons' if fin else 'Configurer les boutons', 'Levier ou croix : choisir     Start : valider     Échap : annuler' if fin else 'Rien n\'est enregistré avant la fin.     Pour annuler : Échap, ou ne touche à rien pendant 40 s'); c.txt(s.qp.nom, x + L, c.px(42), 18, GRIS, droite=True, large=L // 2)
+        t = time.time(); fin = s.ecran == 'valider'; q = s.q; p = (s.fige or s.essai) if fin else Croquis(q, t); c.cadre(('Que veux-tu faire ?' if s.fige else 'Essaie tes boutons') if fin else 'Configurer les boutons', ('Haut / Bas : choisir     Start ou B : valider     A : revenir à l\'essai     Échap : annuler' if s.fige else 'Garde Start appuyé : passer au choix     Échap : annuler') if fin else 'Rien n\'est enregistré avant la fin.     Pour annuler : Échap, ou ne touche à rien pendant 40 s'); c.txt(s.qp.nom, x + L, c.px(42), 18, GRIS, droite=True, large=L // 2)
         y = c.px(104); H = c.h - c.px(64) - y; g = int(L * .56); X = x + g + c.px(14); l = L - g - c.px(14); c.boite(x, y, g, H, CARTE); c.boite(X, y, l, H, CARTE)
         if bor: s.dessin_borne(p, x, y + c.px(16), g, H - c.px(84)); s.pastilles(p, 0, x, y, g, H)
         else: k = min((g - c.px(20)) / 720, (H - c.px(20)) / 420); s.manette(p, x + int((g - 720 * k) / 2), y + int((H - 420 * k) / 2), k)
         u = X + c.px(24); m = l - c.px(48)
         if fin:
-            z = c.para('Essaie chaque bouton : il doit s\'allumer. Puis choisis avec le levier et Start.' if bor else 'Essaie chaque bouton : il doit s\'allumer. Puis choisis avec la croix et Start.', u, y + c.px(20), 22, BLANC, m) + c.px(14)
-            for i, (a, k) in enumerate((('Garder', VERT), ('Recommencer', JAUNE), ('Annuler', GRIS))): on = i == s.vsel; c.boite(u, z, m, c.px(62), CARTE2 if on else FOND, ROSE if on else None); c.txt(a, u + c.px(20), z + (c.px(62) - c.police(24).get_linesize()) // 2, 24, k); z += c.px(72)
+            n = len(p.vus & set(p.noms)); N = len(p.noms); tout = n == N
+            if s.fige:
+                v = s.pg.Surface((g, H), s.pg.SRCALPHA); v.fill((*FOND, 170)); s.ec.blit(v, (x, y)); c.txt('Essai terminé', x + g // 2, y + c.px(20), 26, BLANC, centre=True)
+                z = c.para('%d boutons et directions essayés sur %d.' % (n, N), u, y + c.px(20), 20, VERT if tout else JAUNE, m) + c.px(14)
+                for i, (a, k) in enumerate(CHOIX): on = i == s.vsel; c.boite(u, z, m, c.px(58), CARTE2 if on else FOND, ROSE if on else None); c.txt(a, u + c.px(20), z + (c.px(58) - c.police(24).get_linesize()) // 2, 24, k); z += c.px(66)
+            else:
+                z = c.para('Appuie sur chaque bouton et pousse %s partout : tout doit s\'allumer à gauche.' % ('le levier' if bor else 'la croix et les sticks'), u, y + c.px(20), 22, BLANC, m) + c.px(12)
+                c.barre(u, z, m, c.px(8), n / max(1, N), VERT); z = c.para('Tout est essayé.' if tout else '%d sur %d essayés' % (n, N), u, z + c.px(16), 20, VERT if tout else GRIS, m) + c.px(18)
+                z = c.para('Quand tu as fini, garde Start appuyé.', u, z, 24, CYAN, m) + c.px(10); c.barre(u, z, m, c.px(14), min(1., (t - s.t_start) / s.TERMINER) if s.t_start else 0., ROSE); z += c.px(26)
             r = max(0, 30 - int(t - s.t_val)); c.para('Sans réponse : annulé dans %d s' % r, u, z + c.px(8), 18, JAUNE if r < 10 else GRIS, m)
             if q.passes: c.txt('%d commande%s passée%s.' % (q.passes, 's' * (q.passes > 1), 's' * (q.passes > 1)), u, y + H - c.px(40), 18, GRIS)
             return
