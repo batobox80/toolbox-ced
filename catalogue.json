@@ -231,18 +231,19 @@
     {
       "id": "jeux-pc",
       "nom": "Jeux PC",
-      "version": "1.4",
+      "version": "1.5",
       "fichier": "Jeux PC.sh",
       "image": "images/jeux-pc.png",
       "cadrage": 0,
       "court": "Installer les jeux Windows",
       "texte": "Installe tes jeux Windows depuis un installateur, un CD, une archive ou un dossier, trouve le bon programme et ajoute ce qui manque.",
-      "infos": "321 Ko  ·  PC, jeux non fournis",
+      "infos": "324 Ko  ·  PC, jeux non fournis",
       "suite": "Copie tes jeux dans « windows_installers » ou branche un disque USB, puis ouvre-le.",
       "pc64": true,
       "mini": 30,
       "desc": "Installe tes jeux Windows depuis un installateur, une image de CD, une archive ou un dossier : le programme à lancer, les réglages et les composants Windows sont trouvés tout seuls. Copie tes jeux dans le dossier windows_installers, ou branche un disque USB.",
       "notes": [
+        "Nouveau : les jeux qui ignoraient une manette peu connue ou un joystick d'arcade les reconnaissent, avec un réglage par jeu.",
         "Fichiers .exe, .msi, .iso, .zip, .7z, .rar et dossiers de jeux, copiés sur Batocera ou sur un disque USB.",
         "Installation automatique quand c'est possible. Sinon, la manette sert de souris.",
         "Trouve le programme qui lance le jeu, et répare les jeux Windows qui ne démarrent pas faute de le connaître.",
@@ -251,10 +252,10 @@
         "Passe toute seule la fenêtre « Play! » des jeux Unity anciens, et donne le nom du jeu à ton écran DMD.",
         "Aucun jeu n'est fourni."
       ],
-      "taille": 328941,
-      "empreinte": "0c429993b71fbbf50a42fde1578c2d3282a9493f6a88484f65ae59d188971dd2",
-      "compteur": "2.1/Jeux-PC.sh",
-      "compteur_empreinte": "0c429993b71fbbf50a42fde1578c2d3282a9493f6a88484f65ae59d188971dd2"
+      "taille": 331617,
+      "empreinte": "bfc798851a815e191457679b8fa59dfec6987e48f50e2b6815ac5efd597a7c19",
+      "compteur": "2.1.1/Jeux-PC.sh",
+      "compteur_empreinte": "bfc798851a815e191457679b8fa59dfec6987e48f50e2b6815ac5efd597a7c19"
     },
     {
       "id": "test-config-manettes",
