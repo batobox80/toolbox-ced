@@ -1,19 +1,19 @@
 #!/bin/bash
-# Jeux PC pour Batocera 1.4 (Modif 096) - installe les jeux Windows, leurs reglages et leurs composants
+# Jeux PC pour Batocera 1.5 (Modif 099) - installe les jeux Windows, leurs reglages et leurs composants
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; L="${T_RACINE:-/userdata}/system/logs"; mkdir -p "$L"
 dire() { curl -s -m 5 --data-raw "$1" http://localhost:1234/messagebox; exit 1; }
 [ "$(uname -m)" = x86_64 ] || dire "Jeux PC : Wine n'existe que sur les Batocera pour PC."
 python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || dire "Jeux PC demande Batocera 30 ou plus recent."
 N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0"); T=$(mktemp /tmp/jeux-pc.XXXXXX) || exit 1; tail -n "+$N" "$0" > "$T"
-python3 "$T" > "$L/jeux-pc.log" 2>&1; rm -f "$T"
+python3 "$T" "$@" > "$L/jeux-pc.log" 2>&1; rm -f "$T"
 exit 0
 #__PYTHON__
-# Jeux PC pour Batocera 1.4 (Modif 096) : installe les jeux Windows et regle ce que Batocera laisse a faire a la main
+# Jeux PC pour Batocera 1.5 (Modif 099) : installe les jeux Windows et regle ce que Batocera laisse a faire a la main
 # Rien n'est telecharge a part les composants gratuits de Microsoft, NVIDIA et OpenAL, sur leurs sites. Aucun jeu n'est fourni.
 import base64, collections, fcntl, glob, gzip, json, os, re, shutil, signal, struct, subprocess, sys, threading, time, unicodedata
 import xml.etree.ElementTree as ET
-VERSION = '1.4'; E = os.environ.get; U = E('T_RACINE', '/userdata'); USR = E('T_USR', '/usr/wine'); MEDIA = E('T_MEDIA', '/media'); ESSAI = E('T_RACINE') is not None
+VERSION = '1.5'; E = os.environ.get; U = E('T_RACINE', '/userdata'); USR = E('T_USR', '/usr/wine'); MEDIA = E('T_MEDIA', '/media'); ESSAI = E('T_RACINE') is not None
 JEUX, DEPOT, DIR = U + '/roms/windows', U + '/roms/windows_installers', U + '/system/jeux-pc'; COMP = DIR + '/composants'; TMP = DIR + '/temp'; SOUDE = DIR + '/winetricks'
 FOND, CARTE, CARTE2, BLANC, GRIS = (18, 14, 34), (36, 28, 62), (62, 40, 104), (244, 240, 255), (169, 159, 200)
 ROSE, CYAN, JAUNE, VERT, ROUGE = (255, 92, 172), (72, 220, 232), (255, 206, 92), (96, 230, 150), (255, 104, 104)
@@ -320,6 +320,33 @@ def valider_fenetre(d, exe):
     n = re.sub(rb'(?m)^(CMD=[^\r\n]*)', lambda m: m[1].rstrip() + (' $(python3 %s >/dev/null 2>&1 &)' % VALIDE).encode(), b, count=1)
     with open(p + '.neuf', 'wb') as f: f.write(n); f.flush(); os.fsync(f.fileno())
     os.replace(p + '.neuf', p); return True
+XBOX = r"""export SDL_GAMECONTROLLERCONFIG="$(echo "$SDL_GAMECONTROLLERCONFIG" | sed 's/^\([0-9a-fA-F]*\),.*,platform:/\1,Controller (XBOX 360 For Windows),platform:/;s/dpup:\([bh][0-9.]*\)/&,-lefty:\1/;s/dpdown:\([bh][0-9.]*\)/&,+lefty:\1/;s/dpleft:\([bh][0-9.]*\)/&,-leftx:\1/;s/dpright:\([bh][0-9.]*\)/&,+leftx:\1/')";"""
+SANS_XBOX = 'JEUX_PC_XBOX=0;'
+def par_nom(exe):
+    """jeux Unity dont le lecteur de manettes (InControl) ne connait que des noms : une manette au nom inconnu, ou un joystick d'arcade, y reste sans effet"""
+    if not unity(exe): return False
+    b = os.path.splitext(exe)[0] + '_Data/'
+    for f in glob.glob(glob.escape(b) + 'Managed/Assembly-CSharp*.dll') + glob.glob(glob.escape(b) + 'Managed/InControl*.dll') + [b + 'il2cpp_data/Metadata/global-metadata.dat']:
+        try:
+            with open(f, 'rb') as g: t = g.read()
+        except OSError: continue
+        if b'InControl' in t or 'XBOX 360 For Windows'.encode('utf-16-le') in t: return True
+    return False
+def xbox(d): return XBOX in lire_autorun(d).get('ENV', '')
+def poser_xbox(d, oui):
+    """toutes les manettes et tous les joysticks branches s'annoncent comme des manettes Xbox 360, pour ce jeu seulement ; la croix vaut aussi le stick gauche"""
+    p = d + '/autorun.cmd'; e = lire_autorun(d).get('ENV', '').replace(XBOX, '').replace(SANS_XBOX, '').strip(); e = ((XBOX if oui else SANS_XBOX) + ' ' + e).strip()
+    with open(p, 'rb') as f: L = [l for l in f.read().replace(b'\r\n', b'\n').split(b'\n') if l and not l.startswith(b'ENV=')]
+    with open(p + '.neuf', 'wb') as f: f.write(b'\n'.join(L + [b'ENV=' + e.encode()]) + b'\n'); f.flush(); os.fsync(f.fileno())
+    os.replace(p + '.neuf', p)
+def reconnaitre_manettes(d, exe):
+    """a la pose, et une fois pour les jeux deja la ; le choix fait a la main est garde"""
+    try:
+        e = lire_autorun(d).get('ENV', '')
+        if exe and 'SDL_GAMECONTROLLERCONFIG' not in e and SANS_XBOX not in e and par_nom(exe): poser_xbox(d, True); print('manettes en Xbox 360 :', os.path.basename(d), flush=True); return True
+    except OSError as x: print('manettes', d, x, flush=True)
+    return False
+def revoir_manettes(): return [n for n, e, _ in mes_jeux() if e == 'ok' and reconnaitre_manettes(JEUX + '/' + n, programme(JEUX + '/' + n))]
 def decouper(a): return [x.replace('"', '') for x in re.findall(r'(?:"[^"]*"|[^\s"])+', a or '')]
 def programme(d):
     """chemin reel du programme choisi, ou None s'il manque"""
@@ -652,7 +679,7 @@ def vulkan():
 def regler_images(jeu, d, exe):
     L = {n for n in liens(d, exe)} | set((pe(exe) or {'dll': ()})['dll'])
     if any(os.path.exists(os.path.dirname(exe) + '/' + x) for x in ('UnityPlayer.dll', 'Engine')): L.add('d3d11.dll')
-    valider_fenetre(d, exe)
+    valider_fenetre(d, exe); reconnaitre_manettes(d, exe)
     if L & {'d3d8.dll', 'd3d9.dll', 'd3d10.dll', 'd3d10core.dll', 'd3d10_1.dll', 'd3d11.dll', 'd3d12.dll', 'dxgi.dll'} and vulkan() and not lire_reglage(cle(jeu, 'dxvk')): poser_reglage(jeu, 'dxvk', 1)
 def marquer(d, **k):
     try:
@@ -945,6 +972,7 @@ class App:
         A += [('Choisir le programme', os.path.basename(x) if x else 'À faire pour que le jeu démarre', '' if x else 'À faire', JAUNE, lambda: s.autre(n)), ('Vérifier les composants', 'Installe ce que le jeu demande et qui manque', '', 0, lambda: s.verifier(n))] if x else [('Choisir le programme', 'À faire pour que le jeu démarre', 'À faire', JAUNE, lambda: s.autre(n))]
         for k, t, e in (('dxvk', 'Images par Vulkan (DXVK)', 'Conseillé pour les jeux récents'), ('virtual_desktop', 'Bureau virtuel', 'Pour un jeu ancien : écran noir, mauvaise taille'), ('fps_limit', 'Limiter à 60 images par seconde', 'Pour un vieux jeu qui va trop vite')):
             v = on(k); A.append((t, e, 'Oui' if v else 'Non', VERT if v else GRIS, lambda k=k, v=v, i=len(A): (poser_reglage(n, k, int(not v)), s.jeu(n, i))))
+        if x: v = xbox(d); A.append(('Manettes vues comme Xbox 360', 'Si le jeu ignore ta manette ou ton joystick', 'Oui' if v else 'Non', VERT if v else GRIS, lambda v=v, i=len(A): (poser_xbox(d, not v), s.jeu(n, i))))
         s.page(n.rsplit('.', 1)[0], 'Programme : ' + os.path.relpath(x, d) if x else 'Batocera ne sait pas quel programme lancer.', A + [('Désinstaller', 'Efface le jeu et ses parties', '', 0, lambda: s.enlever(n)), ('Retour', '', '', 0, s.jeux)], s.jeux, sel=sel, k=GRIS if x else JAUNE)
     def autre(s, n):
         d = JEUX + '/' + n; r = lambda: s.jeu(n)
@@ -1071,5 +1099,7 @@ if __name__ == '__main__':
     garde = open('/tmp/.jeux-pc', 'w')
     try: fcntl.flock(garde, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError: sys.exit('deja ouvert')
-    poser_sortie(); A = App(); A.boucle()
+    poser_sortie()
+    if '--manettes' in sys.argv: print(revoir_manettes()); sys.exit()
+    threading.Thread(target=revoir_manettes, daemon=True).start(); A = App(); A.boucle()
     if A.change and not ESSAI: subprocess.Popen(['bash', '-c', RELIRE], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
