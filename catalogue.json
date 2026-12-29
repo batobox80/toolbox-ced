@@ -2,9 +2,10 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "2.0",
+    "version": "2.1",
     "notes": [
-      "Nouvel outil : Jeux PC installe les jeux Windows, avec leurs réglages et leurs composants."
+      "Droite puis valider ouvre directement un outil installé.",
+      "iPixel DMD : réglages en mode simple, et un écran « Réglages avancés » pour le reste."
     ],
     "fichier": "Toolbox.sh",
     "image": "images/toolbox.png",
@@ -13,16 +14,16 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 34198,
-    "empreinte": "b8d0c47dc142158dd437c5a487a286e737b1f4e862639e4e8b14517b8c0a54bb",
-    "compteur": "2.0/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "b8d0c47dc142158dd437c5a487a286e737b1f4e862639e4e8b14517b8c0a54bb"
+    "taille": 34436,
+    "empreinte": "cdd1e303e4ee0afc17fb8de6599d000f6e4e9646949e099dbd27dd3417794192",
+    "compteur": "2.1/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "cdd1e303e4ee0afc17fb8de6599d000f6e4e9646949e099dbd27dd3417794192"
   },
   "outils": [
     {
       "id": "ipixel-dmd",
       "nom": "iPixel DMD",
-      "version": "2.6",
+      "version": "2.7",
       "fichier": "iPixel DMD.sh",
       "image": "images/ipixel-dmd.png",
       "cadrage": 0,
@@ -33,6 +34,7 @@
       "auto": true,
       "mini": 38,
       "notes": [
+        "Nouveau : réglages en mode simple, avec un écran « Réglages avancés » pour le reste.",
         "18 couleurs pour les noms et les titres de radio, unies ou en dégradé.",
         "Chaque choix des réglages se voit en vrai sur le panneau avant de le garder.",
         "En jeu : la vidéo et le logo, sans le nom. C'est le nouveau profil « Conseillé » ; le nom défilant et le visualiseur de son restent au choix.",
@@ -48,10 +50,10 @@
         "Mode nuit : le panneau baisse sa lumière le soir.",
         "Mise à jour possible même si le panneau est éteint."
       ],
-      "taille": 479764,
-      "empreinte": "cd08ce47aed9f74f3b43bc5ff3f5a9d03122f86a5eaea3cb4c8e130f57fa1503",
-      "compteur": "2.0/iPixel-DMD.sh",
-      "compteur_empreinte": "cd08ce47aed9f74f3b43bc5ff3f5a9d03122f86a5eaea3cb4c8e130f57fa1503"
+      "taille": 480344,
+      "empreinte": "230f0ef0d009405851a36205130314fe1dc8c12d32b041e5becaf0f6076766ac",
+      "compteur": "2.1/iPixel-DMD.sh",
+      "compteur_empreinte": "230f0ef0d009405851a36205130314fe1dc8c12d32b041e5becaf0f6076766ac"
     },
     {
       "id": "radios-80",
@@ -229,7 +231,7 @@
     {
       "id": "jeux-pc",
       "nom": "Jeux PC",
-      "version": "1.3",
+      "version": "1.4",
       "fichier": "Jeux PC.sh",
       "image": "images/jeux-pc.png",
       "cadrage": 0,
@@ -245,14 +247,14 @@
         "Installation automatique quand c'est possible. Sinon, la manette sert de souris.",
         "Trouve le programme qui lance le jeu, et répare les jeux Windows qui ne démarrent pas faute de le connaître.",
         "Installe Visual C++, DirectX, OpenAL et PhysX si le jeu les demande, depuis les sites officiels.",
-        "Hotkey + Start ferme tous les jeux Windows, même ceux qui l'ignoraient.",
+        "Hotkey + Start ferme tous les jeux Windows, même ceux qui l'ignoraient, et le menu de Batocera ne redémarre plus après.",
         "Passe toute seule la fenêtre « Play! » des jeux Unity anciens, et donne le nom du jeu à ton écran DMD.",
         "Aucun jeu n'est fourni."
       ],
-      "taille": 328639,
-      "empreinte": "611d71908f5e64472cc2c3fcd8cd34623dbca19880701184d30c6fa922ab3f82",
-      "compteur": "2.0/Jeux-PC.sh",
-      "compteur_empreinte": "611d71908f5e64472cc2c3fcd8cd34623dbca19880701184d30c6fa922ab3f82"
+      "taille": 328941,
+      "empreinte": "0c429993b71fbbf50a42fde1578c2d3282a9493f6a88484f65ae59d188971dd2",
+      "compteur": "2.1/Jeux-PC.sh",
+      "compteur_empreinte": "0c429993b71fbbf50a42fde1578c2d3282a9493f6a88484f65ae59d188971dd2"
     },
     {
       "id": "test-config-manettes",

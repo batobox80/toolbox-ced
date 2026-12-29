@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 2.0 (Modif 095) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 2.1 (Modif 096) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -11,7 +11,7 @@ exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 import hashlib, json, os, re, shutil, signal, subprocess, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '2.0'
+VERSION = '2.1'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 SORTIES = E('TOOLBOX_SORTIES', '' if E('TOOLBOX_BASE') else 'https://github.com/batobox80/toolbox-ced/releases/download')   # GitHub y compte les telechargements, sans rien savoir des gens
@@ -439,6 +439,7 @@ class App:
                 elif a == 'bas': self.bas = False; self.sel = 0
                 elif a == 'ok': self.boutons()[self.bout][1]()
             elif a == 'ok': self.cocher(self.sel)
+            elif a == 'droite': self.bas = True; self.bout = 2 if self.v[self.sel] else 0   # raccourci : « Ouvrir » pour un outil deja installe
             elif a == 'haut':
                 if self.sel: self.sel -= 1
                 else: self.bas = True; self.bout = 0
@@ -496,7 +497,7 @@ class App:
         for f in self.file: c.boite(x, y, L, h, CARTE); d = (h - c.police(20).get_linesize()) // 2; c.txt(self.O[f[0]]['nom'], x + c.px(24), y + d, 20); c.txt(f[1], x + L - c.px(24), y + d, 18, f[2], droite=True, large=L * 2 // 3); y += h + c.px(6)
 
     def des_liste(self, x, y, L):
-        c = self.c; c.cadre('Toolbox LE CED', self.err or 'Croix : choisir     Bouton du bas : cocher     Start : installer     Bouton du haut : nouveautés     Bouton de droite : quitter')
+        c = self.c; c.cadre('Toolbox LE CED', self.err or ('Haut / Bas' if c.w > 800 else 'Croix') + ' : choisir     Droite : ouvrir     Bouton du bas : cocher     Start : installer     ' + ('Bouton du haut : nouveautés     ' if c.w > 800 else '') + 'Bouton de droite : quitter')
         n = sum(v > 0 and not o.get('moi') for v, o in zip(self.v, self.O)); m = self.v.count(1); c.txt('%d outil%s installé%s' % (n, 's' * (n > 1), 's' * (n > 1)) + (', %d mise%s à jour' % (m, 's' * (m > 1)) if m else ''), x + L, c.px(46), 18, GRIS, droite=True)
         if self.err: c.txt(self.err, c.m, c.h - c.px(44), 18, JAUNE)
         by = c.h - c.px(128); zone = by - c.px(16) - y; q = 4; h = min(c.px(140), (zone - (q - 1) * c.px(8)) // q); g = c.px(536)
