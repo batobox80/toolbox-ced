@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 1.9 (Modif 088) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 2.0 (Modif 095) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -11,7 +11,7 @@ exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 import hashlib, json, os, re, shutil, signal, subprocess, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '1.9'
+VERSION = '2.0'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 SORTIES = E('TOOLBOX_SORTIES', '' if E('TOOLBOX_BASE') else 'https://github.com/batobox80/toolbox-ced/releases/download')   # GitHub y compte les telechargements, sans rien savoir des gens

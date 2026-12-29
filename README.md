@@ -1,6 +1,6 @@
 # Toolbox LE CED
 
-Dix outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
+Onze outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
 
 ## Installer
 
@@ -26,10 +26,19 @@ Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\rom
 | ![](images/image-iso.png) | **Image ISO** : fabrique une image d'installation de ta Batocera (système, réglages, outils, thème, bios, sans les jeux), à poser sur une clef Ventoy. |
 | ![](images/jukebox.png) | **Jukebox** : les clips YouTube en plein écran, à la manette, dans une console à part. 17 styles prêts à écouter, et tes playlists ajoutées avec ton téléphone. PC 64 bits, Internet et Chromium nécessaires. |
 | ![](images/neon-room.png) | **Neon Room** : un thème au néon violet, avec la place libre sur la carte SD et un boîtier RADIO qui lance RADIOS 80. Écrans 16/9, 5/4 et 4/3. |
+| ![](images/jeux-pc.png) | **Jeux PC** : installe tes jeux Windows depuis un installateur, une image de CD, une archive ou un dossier. L'outil trouve le programme à lancer, règle l'affichage et ajoute les composants Windows demandés. Aucun jeu n'est fourni. |
 | ![](images/test-config-manettes.png) | **Test et config manettes** : pour les manettes et les panels d'arcade (1 à 4 joueurs, 4, 6 ou 8 boutons). Chaque bouton s'allume, et l'outil repère un stick qui dérive, un bouton coincé ou qui appuie deux fois, un levier collé ou une commande qui se débranche. Il configure aussi les boutons dans Batocera, avec retour en arrière possible. |
 | ![](images/ajout-manettes-switch.png) | **Ajout manettes Switch** : appaire en Bluetooth les manettes Nintendo Switch, officielles ou compatibles. |
 
 Chaque fichier téléchargé est contrôlé avant d'être installé. Quand un outil change, la Toolbox propose la mise à jour.
+
+## Jeux Windows
+
+1. Copie tes jeux dans le dossier `roms/windows_installers` du partage réseau, ou branche un disque USB : fichiers `.exe`, `.msi`, `.iso`, `.zip`, `.7z`, `.rar`, ou dossiers de jeux déjà installés.
+2. Ouvre **Jeux PC** dans Ports, puis « Installer un jeu ».
+3. Le jeu apparaît dans le système « Windows ».
+
+« Composants Windows » télécharge une seule fois Visual C++, DirectX, OpenAL et PhysX sur les sites officiels ; ensuite l'outil les installe sans internet. Il faut un PC (Batocera 30 ou plus récent) et un disque au format Linux. Certains jeux, surtout ceux avec anti-triche ou protection de CD, ne marchent pas sous Wine. L'outil utilise [winetricks](https://github.com/Winetricks/winetricks) (GNU LGPL).
 
 ## Manettes et panels d'arcade
 

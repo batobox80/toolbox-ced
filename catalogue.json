@@ -2,26 +2,9 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "1.9",
+    "version": "2.0",
     "notes": [
-      "Image ISO corrigé sur Batocera 41 : la création ne s'arrête plus tout de suite.",
-      "Test et config manettes : l'essai des boutons et le choix final sont séparés.",
-      "Nouvel outil : Test et config manettes.",
-      "GitHub compte les téléchargements : un simple nombre, rien sur les personnes.",
-      "Plus légère : 3 Mo de moins à télécharger, anciennes images retirées.",
-      "L'installation montre ce qu'elle fait, et Annuler l'arrête vraiment.",
-      "RADIOS 80 s'installe en entier, avec les radios conseillées.",
-      "Un outil pas terminé est signalé, avec la raison, et peut être relancé.",
-      "Une version plus récente que GitHub n'est plus remplacée par l'ancienne.",
-      "Nouvel outil : Dépannage.",
-      "Partitions sait agrandir l'espace des jeux avec la place inutilisée du disque.",
-      "iPixel DMD affiche le score des flippers de Visual Pinball.",
-      "iPixel DMD ne remplit plus un disque presque plein.",
-      "Nouvel outil : Ajout manettes Switch.",
-      "La liste des jeux se met à jour tout de suite en quittant.",
-      "Deux nouveautés : le Jukebox et le thème Neon Room.",
-      "Un seul bouton pour tout installer ou tout mettre à jour.",
-      "Les nouveautés de chaque outil, avant de l'installer."
+      "Nouvel outil : Jeux PC installe les jeux Windows, avec leurs réglages et leurs composants."
     ],
     "fichier": "Toolbox.sh",
     "image": "images/toolbox.png",
@@ -31,28 +14,29 @@
     "infos": "Conseillé",
     "suite": "",
     "taille": 34198,
-    "empreinte": "13a1708902331c80f1073aa81adc855d7e90702f8305abce6b76207226fb48a7",
-    "compteur": "1.9/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "13a1708902331c80f1073aa81adc855d7e90702f8305abce6b76207226fb48a7"
+    "empreinte": "b8d0c47dc142158dd437c5a487a286e737b1f4e862639e4e8b14517b8c0a54bb",
+    "compteur": "2.0/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "b8d0c47dc142158dd437c5a487a286e737b1f4e862639e4e8b14517b8c0a54bb"
   },
   "outils": [
     {
       "id": "ipixel-dmd",
       "nom": "iPixel DMD",
-      "version": "2.5",
+      "version": "2.6",
       "fichier": "iPixel DMD.sh",
       "image": "images/ipixel-dmd.png",
       "cadrage": 0,
       "court": "Panneau LED en écran DMD",
-      "texte": "Le nom, la vidéo et le logo du jeu sur un panneau LED iPixel, avec visualiseur de son et copie de l'écran.",
-      "infos": "468 Ko  ·  Bluetooth nécessaire",
+      "texte": "Le nom, la vidéo et le logo du jeu sur un panneau LED iPixel, avec visualiseur de son au choix et copie de l'écran.",
+      "infos": "469 Ko  ·  Bluetooth nécessaire",
       "suite": "Ouvre-le pour choisir ton panneau.",
       "auto": true,
       "mini": 38,
       "notes": [
         "18 couleurs pour les noms et les titres de radio, unies ou en dégradé.",
         "Chaque choix des réglages se voit en vrai sur le panneau avant de le garder.",
-        "En jeu : le nom, le logo, puis le visualiseur de son.",
+        "En jeu : la vidéo et le logo, sans le nom. C'est le nouveau profil « Conseillé » ; le nom défilant et le visualiseur de son restent au choix.",
+        "Économiseur d'écran : nouvelle horloge en gros pixels, avec 17 couleurs ou dégradés.",
         "Les accents ne donnent plus de carré avec la police lisse.",
         "Nouveau profil « Conseillé », mis d'office à la première installation.",
         "Le nom des artistes de RADIOS 80 s'affiche aussi sur Batocera 41.",
@@ -64,10 +48,10 @@
         "Mode nuit : le panneau baisse sa lumière le soir.",
         "Mise à jour possible même si le panneau est éteint."
       ],
-      "taille": 478731,
-      "empreinte": "2a12b5b1ebe870bfc7b81716c36eb7029183ff4f1438104a7c68aab04004d787",
-      "compteur": "1.7/iPixel-DMD.sh",
-      "compteur_empreinte": "2a12b5b1ebe870bfc7b81716c36eb7029183ff4f1438104a7c68aab04004d787"
+      "taille": 479764,
+      "empreinte": "cd08ce47aed9f74f3b43bc5ff3f5a9d03122f86a5eaea3cb4c8e130f57fa1503",
+      "compteur": "2.0/iPixel-DMD.sh",
+      "compteur_empreinte": "cd08ce47aed9f74f3b43bc5ff3f5a9d03122f86a5eaea3cb4c8e130f57fa1503"
     },
     {
       "id": "radios-80",
@@ -241,6 +225,34 @@
       "morceaux": 5,
       "compteur": "1.7/Neon-Room.bin",
       "compteur_empreinte": "eb2f5cac386324c59d7d9eb91810cd7d1d417d27a6c729c9b8dbb925e51281ce"
+    },
+    {
+      "id": "jeux-pc",
+      "nom": "Jeux PC",
+      "version": "1.3",
+      "fichier": "Jeux PC.sh",
+      "image": "images/jeux-pc.png",
+      "cadrage": 0,
+      "court": "Installer les jeux Windows",
+      "texte": "Installe tes jeux Windows depuis un installateur, un CD, une archive ou un dossier, trouve le bon programme et ajoute ce qui manque.",
+      "infos": "321 Ko  ·  PC, jeux non fournis",
+      "suite": "Copie tes jeux dans « windows_installers » ou branche un disque USB, puis ouvre-le.",
+      "pc64": true,
+      "mini": 30,
+      "desc": "Installe tes jeux Windows depuis un installateur, une image de CD, une archive ou un dossier : le programme à lancer, les réglages et les composants Windows sont trouvés tout seuls. Copie tes jeux dans le dossier windows_installers, ou branche un disque USB.",
+      "notes": [
+        "Fichiers .exe, .msi, .iso, .zip, .7z, .rar et dossiers de jeux, copiés sur Batocera ou sur un disque USB.",
+        "Installation automatique quand c'est possible. Sinon, la manette sert de souris.",
+        "Trouve le programme qui lance le jeu, et répare les jeux Windows qui ne démarrent pas faute de le connaître.",
+        "Installe Visual C++, DirectX, OpenAL et PhysX si le jeu les demande, depuis les sites officiels.",
+        "Hotkey + Start ferme tous les jeux Windows, même ceux qui l'ignoraient.",
+        "Passe toute seule la fenêtre « Play! » des jeux Unity anciens, et donne le nom du jeu à ton écran DMD.",
+        "Aucun jeu n'est fourni."
+      ],
+      "taille": 328639,
+      "empreinte": "611d71908f5e64472cc2c3fcd8cd34623dbca19880701184d30c6fa922ab3f82",
+      "compteur": "2.0/Jeux-PC.sh",
+      "compteur_empreinte": "611d71908f5e64472cc2c3fcd8cd34623dbca19880701184d30c6fa922ab3f82"
     },
     {
       "id": "test-config-manettes",
