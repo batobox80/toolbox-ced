@@ -1,5 +1,5 @@
 #!/bin/bash
-# Jeux PC pour Batocera 1.3 (Modif 094) - installe les jeux Windows, leurs reglages et leurs composants
+# Jeux PC pour Batocera 1.4 (Modif 096) - installe les jeux Windows, leurs reglages et leurs composants
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; L="${T_RACINE:-/userdata}/system/logs"; mkdir -p "$L"
 dire() { curl -s -m 5 --data-raw "$1" http://localhost:1234/messagebox; exit 1; }
@@ -9,11 +9,11 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0"); T=$(mktemp /tmp/jeux-pc.XXXXX
 python3 "$T" > "$L/jeux-pc.log" 2>&1; rm -f "$T"
 exit 0
 #__PYTHON__
-# Jeux PC pour Batocera 1.3 (Modif 094) : installe les jeux Windows et regle ce que Batocera laisse a faire a la main
+# Jeux PC pour Batocera 1.4 (Modif 096) : installe les jeux Windows et regle ce que Batocera laisse a faire a la main
 # Rien n'est telecharge a part les composants gratuits de Microsoft, NVIDIA et OpenAL, sur leurs sites. Aucun jeu n'est fourni.
 import base64, collections, fcntl, glob, gzip, json, os, re, shutil, signal, struct, subprocess, sys, threading, time, unicodedata
 import xml.etree.ElementTree as ET
-VERSION = '1.3'; E = os.environ.get; U = E('T_RACINE', '/userdata'); USR = E('T_USR', '/usr/wine'); MEDIA = E('T_MEDIA', '/media'); ESSAI = E('T_RACINE') is not None
+VERSION = '1.4'; E = os.environ.get; U = E('T_RACINE', '/userdata'); USR = E('T_USR', '/usr/wine'); MEDIA = E('T_MEDIA', '/media'); ESSAI = E('T_RACINE') is not None
 JEUX, DEPOT, DIR = U + '/roms/windows', U + '/roms/windows_installers', U + '/system/jeux-pc'; COMP = DIR + '/composants'; TMP = DIR + '/temp'; SOUDE = DIR + '/winetricks'
 FOND, CARTE, CARTE2, BLANC, GRIS = (18, 14, 34), (36, 28, 62), (62, 40, 104), (244, 240, 255), (169, 159, 200)
 ROSE, CYAN, JAUNE, VERT, ROUGE = (255, 92, 172), (72, 220, 232), (255, 206, 92), (96, 230, 150), (255, 104, 104)
@@ -274,6 +274,8 @@ def poser_autorun(d, prog, args='', ou=None):
 QUITTE = DIR + '/quitter.sh'
 QUITTER = r"""#!/bin/bash
 # Jeux PC : hotkey + Start. Batocera envoie Alt+F4 ; si le jeu l'ignore, on l'arrete proprement
+# rend la main tout de suite : sinon Alt+F4 reste enfonce et ferme aussi le menu de Batocera
+[ "$1" = suite ] || { setsid "$0" suite < /dev/null > /dev/null 2>&1 & exit 0; }
 exec 9> /tmp/jeux-pc-quitter.verrou; flock -n 9 || exit 0
 for i in $(seq 25); do pidof wineserver wineserver64 > /dev/null || exit 0; sleep .2; done
 for p in $(pidof wineserver wineserver64); do
@@ -1036,7 +1038,7 @@ class App:
             if j: c.txt(j.detail, x, y + c.px(40), 20, GRIS, large=L)
             if j and s.sur: c.boite(x, y + c.px(100), L, c.px(80), CARTE2, ROSE); c.txt('Arrêter maintenant ? ' + ('Le jeu en cours d\'installation sera retiré.' if j.src else ''), x + c.px(24), y + c.px(124), 24, large=L - c.px(48))
             return
-        c.cadre(s.titre, AIDE); y = c.para(s.texte, x, c.px(106), 21, s.kt, L) + c.px(12) if s.texte else c.px(112); h = c.px(76); bas = c.h - c.px(60); s.vis = max(1, (bas - y) // h); s.haut = max(0, min(max(s.haut, s.sel - s.vis + 1), s.sel, max(0, len(s.L) - s.vis)))
+        c.cadre(s.titre, AIDE.replace('     Bouton du bas', '     Gauche / Droite : page     Bouton du bas', 1) if len(s.L) > getattr(s, 'vis', 99) else AIDE); y = c.para(s.texte, x, c.px(106), 21, s.kt, L) + c.px(12) if s.texte else c.px(112); h = c.px(76); bas = c.h - c.px(60); s.vis = max(1, (bas - y) // h); s.haut = max(0, min(max(s.haut, s.sel - s.vis + 1), s.sel, max(0, len(s.L) - s.vis)))
         for i, (t, d, b, k, _) in list(enumerate(s.L))[s.haut:s.haut + s.vis]:
             on = i == s.sel; c.boite(x, y, L, h - c.px(10), CARTE2 if on else CARTE, ROSE if on else None); w = c.badge(b, x + L - c.px(16), y + c.px(16), k) + c.px(24) if b else 0; g = L - c.px(44) - w
             c.txt(t, x + c.px(22), y + (c.px(9) if d else c.px(19)), 23, large=g)
