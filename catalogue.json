@@ -2,10 +2,11 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "2.1",
+    "version": "3.0",
     "notes": [
-      "Droite puis valider ouvre directement un outil installé.",
-      "iPixel DMD : réglages en mode simple, et un écran « Réglages avancés » pour le reste."
+      "Nouvelle présentation : coucher de soleil, icônes en pixels et effet de cassette VHS, réglable ou coupé.",
+      "Gauche et droite : choisir un outil. Haut : ses boutons. « Tout installer » est au bout de la liste.",
+      "Le statut de chaque outil se lit sous son icône."
     ],
     "fichier": "Toolbox.sh",
     "image": "images/toolbox.png",
@@ -14,10 +15,10 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 34436,
-    "empreinte": "cdd1e303e4ee0afc17fb8de6599d000f6e4e9646949e099dbd27dd3417794192",
-    "compteur": "2.1/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "cdd1e303e4ee0afc17fb8de6599d000f6e4e9646949e099dbd27dd3417794192"
+    "taille": 67690,
+    "empreinte": "4bd383f872198f07bdfc90cb15fc8b44a0277aaf101272f010038c630285f1a0",
+    "compteur": "3.0/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "4bd383f872198f07bdfc90cb15fc8b44a0277aaf101272f010038c630285f1a0"
   },
   "outils": [
     {
@@ -280,7 +281,8 @@
       "taille": 69945,
       "empreinte": "2e0cbd27241f55eba06b44c92ededa220d2aa3966c2ea643d7c873ee1f16220d",
       "compteur": "1.9/Test-et-config-manettes.sh",
-      "compteur_empreinte": "2e0cbd27241f55eba06b44c92ededa220d2aa3966c2ea643d7c873ee1f16220d"
+      "compteur_empreinte": "2e0cbd27241f55eba06b44c92ededa220d2aa3966c2ea643d7c873ee1f16220d",
+      "carte": "Test manettes"
     },
     {
       "id": "ajout-manettes-switch",
@@ -302,7 +304,8 @@
       "taille": 18221,
       "empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f",
       "compteur": "1.7/Ajout-manettes-Switch.sh",
-      "compteur_empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f"
+      "compteur_empreinte": "500fb9d60cbc773bbdfa82506ef3f6490701bb22a4eb51d25db816157ba7c90f",
+      "carte": "Manettes Switch"
     }
   ]
 }

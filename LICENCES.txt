@@ -8,3 +8,4 @@ Neon Room : licence Creative Commons BY-NC-SA 4.0 (partage libre avec les crédi
 Polices Rajdhani et Michroma (Neon Room, Jukebox) : SIL Open Font License 1.1.
 Jukebox : clips lus par le lecteur officiel de YouTube, dans Chromium.
 QR Code Generator for JavaScript (Kazuhiko Arase), dans le Jukebox : licence MIT.
+Polices Chakra Petch (Cadson Demak) et Silkscreen (Jason Kottke), dans la Toolbox : SIL Open Font License 1.1, https://openfontlicense.org. Icônes de la Toolbox : dessins originaux.

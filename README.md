@@ -2,6 +2,8 @@
 
 Onze outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
 
+![La Toolbox](images/toolbox.png)
+
 ## Installer
 
 Dans Batocera, ouvre F1, Applications, Xterm (ou connecte-toi en SSH depuis un PC), et colle cette ligne :
@@ -13,6 +15,10 @@ curl -L https://raw.githubusercontent.com/batobox80/toolbox-ced/main/install.sh 
 La Toolbox s'ouvre toute seule sur l'écran. Choisis **Tout installer**, ou coche seulement ce que tu veux. Ensuite, elle reste dans **Ports**.
 
 Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\roms\ports`, mets à jour la liste des jeux, puis ouvre Ports.
+
+## Dans la Toolbox
+
+Gauche et droite : choisir un outil. Croix vers le haut : ses boutons (ouvrir, réinstaller, installer). Start : installer tout ce qui est coché. Bouton du haut : les nouveautés. « Tout installer » et le réglage de l'effet VHS (fort, léger ou coupé) sont au bout de la liste.
 
 ## Les outils
 
