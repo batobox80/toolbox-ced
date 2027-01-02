@@ -37,12 +37,12 @@ Left and right: pick a tool. D-pad up: its buttons (open, reinstall, install). S
 | | |
 |---|---|
 | ![](images/ipixel-dmd.png) | **iPixel DMD**: an iPixel LED panel (Bluetooth) shows the game's name, video and logo, pinball scores, a sound visualizer or a copy of the screen. Tested on a 96x16 panel. |
-| ![](images/radios-80.png) | **RADIOS 80**: a choice of 41 radio stations in their own system: 80s, synthwave, WSQK and GTA. Needs a 64-bit PC and Internet; the Chromium browser is downloaded the first time. |
+| ![](images/radios-80.png) | **RADIOS 80**: 26 radio stations in their own system (80s, synthwave, WSQK) and the 183 stations from the 14 GTA games, sorted by game. Needs a 64-bit PC and Internet; the Chromium browser is downloaded the first time. |
 | ![](images/partitions.png) | **Partitions**: checks the games partition, repairs it if needed, and reclaims unused disk space to make room for more games, without erasing them. Back up anything you don't want to lose before repairing or expanding, and don't cut the power while it works. |
 | ![](images/collection.png) | **Collection**: brings together the roms, media and scraped data of several Batocera machines on a USB or network drive, without erasing anything. |
 | ![](images/depannage.png) | **Troubleshooting** (`Depannage.sh`): finds what stops games from starting and repairs it. RetroArch settings cut short by a full disk, missing or unsuitable emulator, misnamed arcade games, Visual Pinball tables with no ROM or no score. On Raspberry Pi only: weak power supply and overly heavy video filter. It keeps a copy of whatever it changes, and one button undoes everything. It does not download any game or BIOS. |
 | ![](images/image-iso.png) | **ISO Image**: builds an installation image of your Batocera (system, settings, tools, theme, BIOS, without the games) to put on a Ventoy stick. |
-| ![](images/jukebox.png) | **Jukebox**: YouTube music videos in full screen, with your controller, in their own system. 17 styles ready to play, plus your own playlists added from your phone. Needs a 64-bit PC, Internet and Chromium. |
+| ![](images/jukebox.png) | **Jukebox**: YouTube music videos in full screen, with your controller, in their own system. 17 styles ready to play, your own playlists added from your phone, and a retro TV: commercials, music videos, cartoons and news from the 50s to the 2010s. Needs a 64-bit PC, Internet and Chromium. |
 | ![](images/neon-room.png) | **Neon Room**: a purple neon theme, with the free space shown on the SD card and a RADIO box that launches RADIOS 80. For 16:9, 5:4 and 4:3 screens. |
 | ![](images/jeux-pc.png) | **PC Games** (`Jeux PC.sh`): installs your Windows games from an installer, a CD image, an archive or a folder. It finds the right program to launch, sets up the display and adds the Windows components the game asks for. No game is provided. |
 | ![](images/test-config-manettes.png) | **Controller Test and Setup** (`Test et config manettes.sh`): for controllers and arcade panels (1 to 4 players, 4, 6 or 8 buttons). Each button lights up, and the tool spots a drifting stick, a stuck or double-firing button, a jammed joystick or a control that disconnects. It can also set up the buttons in Batocera, and you can go back. |
@@ -97,6 +97,7 @@ Thanks to the whole [**Batocera**](https://batocera.org) team and its contributo
 Thanks to **foclabroc** and **Timéo Cakovsky**, aka [**The Mini Cake TV**](https://theminicaketv.fr/), for the inspiration.
 
 - GTA radio stations: [gtamusic.fun](https://gtamusic.fun), by shrikar, with their permission.
+- Jukebox retro TV: [MyRetroTVs](https://www.myretrotvs.com), by Joey Cato. The site runs live behind the Jukebox screen; nothing is copied. Unofficial skin. To support the author: [buy a coffee](https://www.buymeacoffee.com/myretrotvs).
 - WSQK: [wsqkfm.com](https://www.wsqkfm.com) and [wsqk.online](https://wsqk.online), fan stations.
 - Other stations: [80s80s](https://www.80s80s.de), [Hotmix](https://hotmixradio.fr), [Nostalgie](https://www.nostalgie.fr), [181.fm](https://www.181.fm), [SomaFM](https://somafm.com), [Nightride FM](https://nightride.fm). The sound comes straight from them.
 - Jukebox: videos play in the official YouTube player; nothing is downloaded or recorded.
