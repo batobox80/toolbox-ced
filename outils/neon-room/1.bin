@@ -1,5 +1,5 @@
 #!/bin/bash
-# Neon Room pour Batocera 1.5 (Modif 101)
+# Neon Room pour Batocera 1.6 (Modif 102)
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D="${T_RACINE:-/userdata}/system/.installe-neon-room"; rm -rf "$D"; mkdir -p "$D" "${T_RACINE:-/userdata}/system/logs"
@@ -9,10 +9,38 @@ tail -n "+$((A+1))" "$0" | xz -dc | tar xf - -C "$D" || { rm -rf "$D"; exit 1; }
 python3 "$D/outil.py" "$@" > "${T_RACINE:-/userdata}/system/logs/neon-room-installation.log" 2>&1; R=$?
 rm -rf "$D"; exit $R
 #__PYTHON__
-# Neon Room pour Batocera 1.5 (Modif 072) - installe ou retire l'outil, avec un ecran a la manette
+# Neon Room pour Batocera 1.6 (Modif 072) - installe ou retire l'outil, avec un ecran a la manette
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-oa#$!;4*5dD>c0K*rGmTkpIc(9=*HUzKH;vmQ7Op)wp*gfurvJeEw)qjywV)~G4?wLQym*iFV%xFZ(utV_BQ(awM%d1!Y%hsMTv0}G1**Z|B;A(5Mb<Dv=k?gDD9N#}g9YRu(6$A&?1Z`qI)vo1Svu5wrWs;w|OHy;C4L07YN|&AXOuMDnSXk|Kk}a(Da{hJH`22}I)~~F=`jy4<$oQbD>|?vmm+8UAG3$Qouvz=z-kG`DdmUFU-TJy_aqX1dQk$gqR2%IVkiBtsS~VY+3}IUHve#_Z5FT11{_Z)~d<sc&5^P;_*$b0F5hioZx>imFonm^%0STLvV^v;mZ2$Y)ADbE?8g0E)210K0?QDu{v~{N>A06E(v4ORn$r56p#a_fdiGA-H>1B;8SCJ-J<IM2;nv1|N29GD7Rd%;3yJ5yUn{C=!Ti3STwe1we`2LKZS#dV4_LFR<m+f@2l3v;z>C5)}dHelbzE5oov{E$HEQ#K$Dw<ncb~}YF78#nlIHwGUv{5$ee(wxu?ss1>mD<0HOzZ>I6)-lI^NS=uC+%q#t7<H8c2>VfctwUa$!{OVt)Vi~RG|uyzDMcMBT!rAj<}`<qc9R!G@B2_Le)@oT`wMP*Q!kR(Jbw`5bTnsG01W2#5}tRd9F~Pq;jn1i!jvi#RSfzuKu#eUvTs5o%^g$y)&=WO3zhbp!Q(l>{7>NVurk=sk0Y8A-?%gHR~mtkU@VGc-do~{`s3Ifdrm4f5s~b8kg?uJOE~MNA#Ne&@5Q50OwnDh3R4)oy2NvTyaH0a5}dsI?*5~v@KQEhY1CDDQ%lrFSqScMKcA2MMG~6=+Q2q86>Y2lerl&nY;X6d!)8T_G_e;3J#=d&;#pAptlDj+b|;LfIh=qG7=wv$jxL?X&D+eP%=t0)ITh6sN|I{SU~%<QlVDo3Ef&~C9V|ua!fB7ZtkmK3wDZ{-|1&KBlmYFE>t!>v(c1eI;%^B(w`U)LVtiRrb<s8w;|mgd)HStqL2{1SlJgIn>l9kwaWgVHfx{(o#N)4FahA+Vta(vjb20KrMfY&&lNnh7pAhRl&am9!ck6GQ0H*o^9rF=LknOw<e|K)ilX`GB~Ox{MVyZ5ZL@ZIrkReUDM8-jJYgki;Pqm0rFyVnFwUjqrc(x2b=XSeas?2Tu>pqo6oAWiur=#jZY2CG=vT;AuE2QMQ-zIHnTj~=?Qr=ecSxCXqY4KynFz`8I`cyh9KjV(RpU?rPBxsYjFfiTC~2=PnYNZ}RgUu;!&_iQg0OR&3wCnprQyYgPMDqwBbqChUl_0Kh|Za7N-q^WDMmt5+NDjrE#z})SDg0&bV*~2aN+-iWWknGE2Yu!Ml$7au2R~A-H_7WWuz=F!RQj#kJe!#7^<C}1MG5u74Auy>`&x^9%qj*9qCCPn8(?vJN`)?nSEig*B1wJsXm*+4r>n;DPyljmn^Y$ImRWus=Od>%9G_Y1GJ|ht<Xiy8X7B&3WUU0UN9g9$xn;wF8a<XBUzy(;EXp^J4rAfl=0AD<5|xQk3fIeR1PRPIiz<{lbX#m2JQwtM^bE1<<vHR1&#C^?;Re!P6sM^o96Em`gUh51JcPg_aEK+ZbaYQ+m*As_a0`F1ZUU6Gi)U&a6_g@pWuU0Z1QIT9Gg*E!*`ETccJL4kqmeQF#_hqc|=iSM+Nc=P()I?>V{E5rfU73+V@$tQqdq<KlJ}8*!cdViTFO*O~-a84_lA?xPKofc9~jSioAeMQTDb-Daj`RS*6E>$MC#TbC!ytWoMGo7<8q5V#37S+MyfU39Wz^ymxYLB-qZ-nNaSP4WD14en{x|cXnjLW=a>!NwC4rgo)Kor`*i7;3Brpck{Ep?3gz>lH2*90}2Xy9SJQ5v{jIt^@+|$U-a1#<|%M#vmT+QNF$I|3=9Jt8z?h(@vu(his#@`;q|-jW>T9apDc1YlE+K(dgzLLU)8<TnOeQ%b$r9M0d2o&XJYpZn|y6ip>dimK8DTh<m9#hcH3FIyy5$R;ZJRc105z`Dt)>}Y(Vgtn>M2xyce#y5Ni-T3BTsCF+7tQp;;%sWm;O9=Q4~^7i>e?H^BcvK1P4U%??i<^cCqs_akVK8H&h-OYc%+FVd~UF0tlodL;3P3=3G5S1sWvw`A{>4x8{#jDHLMujew&u3Mm(hZvgc*Z%-#{dhJ')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import json, os, py_compile, re, shutil, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
-VERSION = '1.5'; NOM = 'Neon Room'; ID = 'neon-room'
+VERSION = '1.6'; NOM = 'Neon Room'; ID = 'neon-room'
 E = os.environ.get; RACINE = E('T_RACINE', '/userdata'); ESSAI = E('T_RACINE') is not None; ICI = os.path.dirname(os.path.abspath(__file__)); ES = RACINE + '/system/configs/emulationstation'; APP = 'org.chromium.Chromium'
 
 
@@ -12476,20 +12504,4 @@ Z‹ô`ó«X›Í7ÌaðÅ²T/þ¬àN
 ½pžý¾¯nwÍD QêÈà¢Õ£VnÞÛY²Ãî›06=Y¦­À2­Éü[(  àøèÑkåü>¤ÉåÃ÷dv/ÀŠ—Ú2äùË8¤£ú@úÚ^²Ïé1S\4@M(ˆW‘ÑpÅgÑñÐw\ãŒ›`ëðáxi	M*Èe?Ë˜’¿üx"mº¾V£ßb6åÝˆsæ«v
 Aø’ÔÝ.8ÝsémýáŠ‹ø²“z¾ÇhÓéçEjS8ñJáíë%“h¿góÐ|úÄ©˜©fÒQ@HFåû!8L µ:Øê—öeÇÌT¬\…jÕê
 zòÐfÉöhÉ2›qåá*ÝÑKk`–±ð­kÚÇëŠ„*Ð40d©±Âÿ¥Á¸‚m³¼vUØÓàa¦’ aï…ÁÍ2E;n“¦€ð­ueYÖæ-5ñ.uåœº)ãœ±ÑSº=b¨3B.œ<òk&Õ™å4û’Õ‰Èšãçh'k,t•ÖÿÚG[&Ë»iŒ~‹E«ëšž'ÕÑŸk)QüxŸˆ
-fÏ )d§Y”Tcv˜Ãü 7ŽhÕA‰–¼¥l_o›k¾×Û;š`FîsLóƒXyúòQ‰¸ hÙ­àmÖj­^æ4<–“cAY)Ž6	ÓsÜî†·Ã'µcÄ,¼á`6ûoÍA½ü²ú“YèiçR45©»½â=}Òò/ÂA¬wRìì-å\¥?ÒüR4cà©¶ÏŽ5Hqã¬ßæƒàcnÙÂ»|è8øÍ²®ìì¹)wtÅè§ãÅÆ<;ùa$ºÕZ©uîê9Î™£^ò•kFý¶§¸Œ)·`ÖÖcÈ ®¯ý=M+":".œ!bi@¼ëèPGÑˆËBÛwÉÑpL€úõv¬T÷¢êÅúþn{qÏ~’Íoð0»7>ÈšPI|¯ò-ŽiˆJñÑìÈBóÓä
-Ì¬Üì&yòÜru¶=ž*\óHšvÏ;Bæ¢ªþÉ&…çCO¾cŽ†Ã¨—5,†4Þ¾¬ÐIïÕÁðaºœý1W+’vÑhÊá5(|ìUßZÆÛ¨‹?rUr|”Š£bÙÉö‚ŒÀ™„–$GÙh™Çª“H‰û@¬­ºH ²»€|§—éÕk­´¨
-5î¯®qÜ/(&äW€JÐ|Jû°NK¾Ú?iò[QçŠN´­lÓßa
-äžÀŸôÈÿ…žc:yCAˆ¦8B‰ ˆ tAC}ÏØÙvÕ&ñÆ¨½_Ö¸aG¦[»S~äÚOgZ)ada*Ã?èÉî£!JŽç‡6,«yÇâî*—§*œ)ó©xD;Ü/­~xk\©^QK êúçS¦Çòòã¼´¯"Sk×Ó^
-ñƒš^Èbâ]BÍòœ¿wY|v=©v´…?îÛîÒ]©6µmšmÂ sèžî‡¹I$Àhxô×dÂú„6ùI.ÙæE/ö:†ßàÀ(>B%…`øÆä-iž˜LB.‚3™÷Îk}b?q×I®£žóV,Š”Šoùu]•’MÄ®c…ò‚Ü×]Ÿ¶|Žµ÷CœD¹k*dhÔsî™ê­ü¹ðDú"	™™ã{?ç†ôýª'0¿Ü*€è‘¨ƒÜpªÊ]ñW’×ú@ˆDsüˆ%…Ò”á7à¿ìŠCÒ7.u*g ^|ÒÎ½ gwa`ÚÖÄ&>ã/)Éá…iÓT°Ã/z¶Y3[wêêŒ4•ýXš{eÁ8}C…H®¤Ê&«“£ÑÈ"Õ1#!J¹n¶NÇú‚<òA's¥ñÕOîÉîÿdt°ñS¬!zÒ¶^ü¸ÇÏC¤¬!-³öÒÌá+6k×£,1 „h\À¦·÷#šÛ)t‹øð€Oƒo×Z¼|¢£ÞqŒ„H.$ñX… 8ý–DÈJw·©…i·[µ‡ù<›z¡UGÀ;½?ÚA“>xü°ùZaæc´bN‚Ÿ³öœÚp€GÞü%¡Î!5ìµ6Ž¼§(N:Ê;ÁÊì?#¿ÉÜÐ"T¬'ñ†9‚»Ds» Ñ;e­M)4­cÈÛ3D„]{P—
-ËÇYÂu§Íoç:è¤”ÚÅÏ‘ÐàVPÂÝ7orM®”²¥äp‚$‚
-£A8h™œÔl¦g@tæ¶3ñ›cl¢›5ÂÏnv¬æ&Û«qždd‹‹Ð¹Ê80U»ŸÂ{$Ö•ý%¡¿}À”¡áé(|ëÔÚÎež˜“²QÒ÷hY;3³b:µ£®RÚ; e†±Ó„­ÑTØIµ¥çãÀÔ6Êê
-<R›Ð/ÄKX ’çs¯þYü-¥î*FI,`0¸é¶ý•Qu7|ãyez–ó¨1¢&»B‹_”{sQƒH[»yß¢%×­k	”.fZÿaæ]ÁURºäòAD´³×Þß%1½ã=P¥ƒø±Ù»‰”r=x¦6°®t±r
-yPG­ÔàT0b4hî+YÅ·Sþ­Á÷ B¡|î®8Ä(¡-¬…ö^íç…Ü7BéàÿGÎ£Ì†‡‰xd‰7#ù„aèŒÃŒ=ñç¬=ÌOO”b‹,†Ã/‚]Ñ7ZM‘1x’Þ>¿°¹AW"Ùk)6E£ À±u1EcÐÊò‘ÊtCL§V'Ë50Kjä:šE Æ´m²›á‚ü›Wø{+6õ‡Òu¯hÅò 1/Q[#Q÷íð©ßLfñIÈfùñ!ôAû$Ž²ÜÔíòí°'4>9.‹\”¯Xð·Õ
-‰£p¿VÚÉPùº}Õ-‘Ts5Ã"|ÒdÒy@
-)ìnÔWîn'¿DØ~ŒÛicÌsúba°‰©ë°ƒú‹BVå “é4¼´ÎÜ\»Ô
-NWšßz$Œ†å‡þýf°Ýý÷-îŽ¦K"”M¤$ë¬;<hwOn‰ÆÎ€õûš]ŽJ­FŽTÎ@Iõ,™@oò1%»¢˜»y’
-^s©[eBŠ*ˆþÙ
-ß<xj”©nÙ^Iøìª†z´aK|©Èb˜y¡ðXSH±[Ã®<&Î5*Ú«fQXÉóqÂ`#+¯TV…ÃÞ?7hƒ·:†I}3Þ\FkUdZô‰ŒAílÁïj©„âT1ÂÔø[…yu\x†	Ã?à.KäË*1	zZ¯ù€_ÄÈXð8´yeÄÅìØ¬å·às„É„ø#	né3b.p7Ä:FUJ
-”.úÝÔxl•!ÛE¨Ã‡-Gl?•YS6Ýÿ<ï‘ø)¬^cÅâHK9ûž¥Ç;6P$1‹\$wNynö‹°€h0st¦eî×{Yùk%‘°•?DI!(–…ûKÍ¸:)ª¢ÒÄp°­–«]ŒN­æÄ6Åù‡%ÇC“S©~lÚóß@Þâ:Ò¢u;Àä›x¯ Ö„µ†·Yð ×}Ÿþ·{‹«_©Ôòè7ïFúÒf’elME@éÔ:âôð(×ïÄu¸žqÌP??0Tm¡tîÉ³¯cGP©	Ù¦†Èl–eÜÇ>»÷ûÁõ}×ùFã›Ô|îÅÃùëœ²YÿÙ©àI¼®žì3 AA¾Ÿ4·ý‘)t1iÃ¡A€1=½ÎÖ=ê%R8U%4á%ÈËN8¢ÐC$2OÜ #ö¢Ö&s’ÿåPtøßõ“Ê¨ÌŠà®TLø|3v#«U}Ö`]ç*¯ƒ‰ÓíÃï€~zu_Ç”·†çÊ5É-jÑÈý#ÙS™ìs¸qT'RuýÜ8xiŠÀÿÄ@¨ãksfàNÛƒùÊx²*WÏQòC‘™Û.ë›ŸÞàÜ´’}óƒRäa–ùoo¥(52tÎÂôU÷¬“rå\Û*š–Â@;:?<3‹d¨(–cRh>n,Žÿ1SaR:-ÿ9ìÐh©ºHç$ú[c:\qó;äÆåŠy9äþ¥½]¿gŒöí'ÃuHûGÁ×Ck]ÝÇˆz…‚$aËnkªœ¯œ¡2ÿ4I.$<:ÔàŠ‡³[Ò€èÂ×o'–NR„÷$€ª%2§_Îœ„1µD.Mdò_+Û<å¨ˆÙÜvÖ/ö‰¯w7Ï$Î¸b WÐQìŸÏQ÷¯vÌah›RŒU÷Æ$¨’bÆ€7y™DH‹È[èÿ6`­ËíÔý§OÏ¡Éc+¿Sšþ®ÀŽ›¹¬×öRpXÝ‰?|©øþöÆè€ÇuÑˆ>BáâºZs¯Ÿ$¸QO`>%9¶“GøüìÞ«”›C¹¡â0OáÃ0ð‰á£·JiRøSwÙ7ÐJW7ò%NÐâK¨"uRJšÊêåÌuž‚°x¡X[ôe¯ën¼½šæÖXsë±Xì˜}œ6æK!>c-'9úú„‘öÒÄnÐq­)Ãvô{VÌJ˜;¯aC½khå•ãï?¬ÇùžªÀ½¡ÓÉíÝÃðcK7o×y¸”ƒbó¯mEVõ—lìÐ¯ßŒæÔÆ¹24:"ãH»T‚»]…ìünC%¨æÑÁ…æµ9—Ge¢íf« Üì‘7BŒ7#FEÞ-§CVâƒ	Î*4=¯Ä)‡Ô?SÄÔñÄgÄ‚ËÐkü¨Õ…O”\›h9OPš4D³Nýo¼|ûž‡Åcutz¯¦£ÎçõþÕ°ê|¥Þ?4,’¶ÓPû‡SpòCéÙO®lù60íŠÒUlH˜h|ëIšPBíQ»§™N”Ø«È’øa4Ô\’:™¡µ0®cd‰k%\À‘]Õ*Õuoî‚`UŸ•uI{ƒÂ§M“-\š3g'qÄ‘+ÑC Ž/T³™¡&Ÿ[7¾Ô#¾±Íh˜»Ðí	k}-/%Þygœ×•GU.%é¯1+cLÝÏûƒº’;ñ÷©Ç¹@AB`·Þ
-`™è\l’%|Ò¼>7õ7ò÷6€"xÏVhªES­§ªéšA}˜Pñ*—#Þ|c‚,6¼É¼ÏÏ0pBNãmmiÑÛœœƒ3fÇÀó31‹:	¿ë0Ü]°Ø³¡#ÝÐ"fQ–Ô‚’ÒÌ°k¶øÆÈ#`Rz	ÁÇþ#O_ŸØÄæyLz’æÆtkåZÏÕÇ—v0{&k*•²O}¤ˆK¶cä YŒÜ…CËyë¯F¢@¦”â+ ÈjŸú›œôa¥EðUW¢sªF']`RÈ~£°ÞÚ(å+êÄÎÂ n{¡-Ã?¿gnØ \[Á|TR»ì$­Õ¿]:ëŠF¢—tn¥"§þa˜ƒýoðü±îÞè¡­BÑ$ÛkËEÄÚØñQÖÿÎƒ1r9Šå©köi6&¤Œ(9–ð"BâTë3´Û3Ü¨Ò—o£±iò'—±Qð¤÷/ÙN/ô>Ö±Â=ˆÞ/s:Ó+þSŒž^ÙÂÌpŽY‰ZeJ¬+<»œ¼WhÒ÷Ó­‡ÿ,mÐë&MY£½
-žˆ—rnk
+fÏ )d§Y”Tcv˜Ãü 7ŽhÕA‰–¼¥l_o›k¾×Û;š`FîsLóƒXyúòQ‰¸ hÙ­àmÖj­^æ4<–“cAY)Ž6	ÓsÜî†·Ã'µcÄ,¼á`6ûoÍA½ü²ú“YèiçR45©»½â=}Òò/ÂA¬wRìì-å\¥?ÒüR4cà©¶ÏŽ5Hqã¬ßæƒàcnÙÂ»
