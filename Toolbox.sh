@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 3.1 (Modif 102) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 3.2 (Modif 103) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -7,7 +7,7 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0")
 tail -n "+$N" "$0" > "$D/toolbox.py.tmp" && mv "$D/toolbox.py.tmp" "$D/toolbox.py"
 exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 #__PYTHON__
-# Toolbox LE CED pour Batocera - Modif 102 : installe et met a jour les outils publies sur GitHub
+# Toolbox LE CED pour Batocera - Modif 103 : installe et met a jour les outils publies sur GitHub
 def _langue():
     """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
     import os, re
@@ -39,12 +39,12 @@ def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
 import hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '3.1'
+VERSION = '3.2'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 SORTIES = E('TOOLBOX_SORTIES', '' if E('TOOLBOX_BASE') else 'https://github.com/batobox80/toolbox-ced/releases/download')   # GitHub y compte les telechargements, sans rien savoir des gens
 RACINE = E('T_RACINE', '/userdata'); PORTS = RACINE + '/roms/ports'; D = RACINE + '/system/toolbox-ced'
-CHOIX_LANGUE = D + '/langue'; MOI = 'Toolbox LE CED.sh'; PROGRES = E('T_PROG', '/tmp/ipixel-dmd.progres'); PANNEAU = RACINE + '/system/ipixel-dmd'
+CHOIX_LANGUE = D + '/langue'; MOI = 'Toolbox LE CED.sh'; DRAPEAU = 'fr'; PROGRES = E('T_PROG', '/tmp/ipixel-dmd.progres'); PANNEAU = RACINE + '/system/ipixel-dmd'
 ETAPE = E('T_ETAPE', '/tmp/toolbox-ced.etape'); RESTE = D + '/a-terminer.json'   # ce que dit l'outil pendant son installation ; outils poses mais pas finis
 
 
@@ -168,9 +168,33 @@ def fiche(o, image):
         x = g.find(t)
         if x is None: x = ET.SubElement(g, t)
         x.text = v
+    if americain(g):
+        x = g.find('lang')
+        if x is None: x = ET.SubElement(g, 'lang')
+        x.text = DRAPEAU
+    ecrire_liste(p, R)
+
+
+def americain(g): return g.findtext('lang') in (None, '', 'en') and not g.findtext('region')   # sans langue, Batocera met le drapeau americain, et ecrit parfois « en » lui-meme
+
+
+def ecrire_liste(p, R):
     ET.indent(R)
     with open(p + '.nouveau', 'w', encoding='utf-8') as f: f.write('<?xml version="1.0"?>\n' + ET.tostring(R, encoding='unicode') + '\n')
     os.replace(p + '.nouveau', p)
+
+
+def drapeaux(L):
+    """drapeau francais pour la Toolbox et ses outils deja dans Ports ; une autre langue ou une region choisie a la main est gardee. Vrai si la liste a change"""
+    p = PORTS + '/gamelist.xml'; C = {'./' + n for n in L}; n = 0
+    try:
+        R = ET.parse(p).getroot()
+        for g in R.findall('game'):
+            if g.findtext('path') in C and americain(g):
+                x = g.find('lang'); x = ET.SubElement(g, 'lang') if x is None else x; x.text = DRAPEAU; n += 1
+        if n: ecrire_liste(p, R)
+    except (OSError, ET.ParseError) as e: print(repr(e), flush=True); return False
+    return n > 0
 
 
 def panneau(pct, fin='marche'):
@@ -480,6 +504,7 @@ class App:
         if isinstance(self.res, str): self.vue = 'panne'; self.err = self.res
         else:
             self.O = self.res; self.v = [etat(o) for o in self.O]; self.coches = self.a_jour(); self.vue = 'liste'; self.sel = 0; self.bas = False
+            self.change |= drapeaux([MOI] + [o['fichier'] for o in self.O])
             threading.Thread(target=self.images, daemon=True).start()
             if self.neuf(): self.sel = len(self.O)   # « Tout installer » deja choisi
             s = os.environ.pop('T_SEL', '')   # la langue vient de changer : meme carte, meme bouton

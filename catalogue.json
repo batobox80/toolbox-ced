@@ -2,8 +2,9 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "3.1",
+    "version": "3.2",
     "notes": [
+      "Drapeau français devant la Toolbox et ses outils dans Ports, à la place du drapeau américain.",
       "Nouveau : toute la Toolbox et ses outils en français ou en anglais, avec le bouton FR / EN en haut à droite (bouton de gauche de la manette).",
       "Présentation : coucher de soleil, icônes en pixels et effet de cassette VHS, réglable ou coupé.",
       "Gauche et droite : choisir un outil. Haut : ses boutons. « Tout installer » est au bout de la liste.",
@@ -16,10 +17,10 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 74547,
-    "empreinte": "4d6a2e57942e718113555685161e7d6a67bdfedce453a685e20516ef6775570a",
-    "compteur": "3.2/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "4d6a2e57942e718113555685161e7d6a67bdfedce453a685e20516ef6775570a",
+    "taille": 75621,
+    "empreinte": "4c43945df53b12bce87cd663a890496f7f3709d047200205e356829017cda99d",
+    "compteur": "3.3/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "4c43945df53b12bce87cd663a890496f7f3709d047200205e356829017cda99d",
     "en": {
       "nom": "Toolbox LE CED",
       "court": "New version",
@@ -27,6 +28,7 @@
       "infos": "Recommended",
       "suite": "",
       "notes": [
+        "French flag next to the Toolbox and its tools in Ports, instead of the American flag.",
         "New: the whole Toolbox and its tools in French or English, with the FR / EN button at the top right (left button on the controller).",
         "Look: sunset, pixel icons and a VHS tape effect you can adjust or turn off.",
         "Left and right: choose a tool. Up: its buttons. \"Install all\" is at the end of the list.",
