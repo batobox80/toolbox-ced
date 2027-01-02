@@ -1,19 +1,47 @@
 #!/bin/bash
-# Jeux PC pour Batocera 1.6 (Modif 101) - installe les jeux Windows, leurs reglages et leurs composants
+# Jeux PC pour Batocera 1.7 (Modif 102) - installe les jeux Windows, leurs reglages et leurs composants
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; L="${T_RACINE:-/userdata}/system/logs"; mkdir -p "$L"
 dire() { curl -s -m 5 --data-raw "$1" http://localhost:1234/messagebox; exit 1; }
-[ "$(uname -m)" = x86_64 ] || dire "Jeux PC : Wine n'existe que sur les Batocera pour PC."
-python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || dire "Jeux PC demande Batocera 30 ou plus recent."
+[ "$(uname -m)" = x86_64 ] || dire "Jeux PC : Wine n'existe que sur les Batocera pour PC / Wine only exists on Batocera for PC."
+python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || dire "Jeux PC demande Batocera 30 ou plus recent / Batocera 30 or later is needed."
 N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0"); T=$(mktemp /tmp/jeux-pc.XXXXXX) || exit 1; tail -n "+$N" "$0" > "$T"
 python3 "$T" "$@" > "$L/jeux-pc.log" 2>&1; rm -f "$T"
 exit 0
 #__PYTHON__
-# Jeux PC pour Batocera 1.6 (Modif 101) : installe les jeux Windows et regle ce que Batocera laisse a faire a la main
+# Jeux PC pour Batocera 1.7 (Modif 102) : installe les jeux Windows et regle ce que Batocera laisse a faire a la main
 # Rien n'est telecharge a part les composants gratuits de Microsoft, NVIDIA et OpenAL, sur leurs sites. Aucun jeu n'est fourni.
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-pO7O^@70lKm@*28^~brCP0b;04+TLF$$?TI*}1mTUt87A!KWif$HJW|Gw^4;Juse!|}Nv@`7m=DLTux&F!gl6@~CGnr(U<nitf1~b)UGBYwV;>C-I)E`dn*L7dn_T=p3JgakCoy<;N*{<pN<Uy8S;qTw~W!K3N{=$RvrtZqR*RT9<es{RB&SiUfe%bC#w#v#HFWzQVS%lHcvfXfwbyK=ho~@h4@%tBji9f%!4!@r_HGV&D@bgLSx~x(e{cl~YOkTXQWqfsUxN+&bH}&xDMZarh)fZb!(JpPfDQg+_sH{u3#<Q1gv#1V#-dH@8-*yv69&YgPqNyqG{kA>))X9_AU9;WVB0iJ}`B0`i+-$Qp>q^<vW7|PtE7RJn*iT;n?Z^L|j^Lx&$+N7+L+kb3HnOwX$tQ(zeQQ1`@B+V^C4b_v)5ngFoji6?G*fQ2SaR2!Gad1!w(qw#?<^*R#AhEI+#Vg=rWy-#dbRnvMz7n^YuUy8AD8BFLt*9D19^5gKD!&973Nu^JALN={>uOT75~0$`p)b!vnVYUeZQ*As%eVwCU5e!nr4|_88ruaQ5<gKyEm}r`1YwaMd`lpt+B2%+X^-|=l5%Qeq~B$mVH&tY0hm^zQ^`*HEYBFJiz2lZHnG3GMqwh9^&ZWBN(<*j~ETZq?n|$9C`R-zRtE7*aly`xU<a)nIF#Lzw5eYV-|hK&zqLh+xE;jTj79Y$g6U-?$Qx1KZ7vh)xRw9FNpc~3->{pqA<_1UAf9S3#&a}x6P*PH-ZfM(=6KN+KI&<{#YGuHn#56=$~|U6K&r7{NKiikwCJ;pZehm9M^nu_jA~+dPE%g03&l-?qJSG#uDlJZQpXQb<^)`We9Mkx+y%d#-`x5rfOVwX1aDyw-wY=w|!EXWd;lDYxDBleDPbDW=FkN*3`FmZ0b|{zI0IS7TVuJwI;Wn$+mz8TUIo^`<UboCgF6jzS`QtLh&6ea;hv-G!`S8&d8)@iSzH)_^7bEGPg9^M^)Bsvn#RglCaY6GWg}(JhKq<LDn_7Z8LND5Az*_;rii=>rAI!Hho>p&6{n3t;8?p$<{xI7n`bFwAOFw_}+tG-P#4W=s3#*;@Gma*0^n^@?RcqU=8q;c4fsTV7N!-p22l{SK^W5>Gqv<dV&|tbzL=C!Bab?!kH?p%dQ~2vpa09N@oDFK@Y`gmgk2*JL-x0S@(;%d3(5N%VlZJ6FMcpd#(|dN&~Lv>tX2m+5&O*)J+%+tO~Xz;4&CUrnUiu_^E?k`oMO$IkKX`e=Cfype;RtdFoSn(^rKY;v&vti(eAQWOXq)g>yzG1Le3<@gW)x?Fv@4#YZ_Xxwd-BP-z&ABaNe}>83GFRm_!RxCXYuO*E@U5A5~c(cvjWcsM)x8u5E-!V>>-5iA;|fk{RWBdBu>{OD6^l)qnPZo9B8h|A0JGm0uRk4)V_X0eH6)(#J=y?UAB0M5xT@N+Vy7Z(3z&~Gr`R&bWbl+Xa$anU%KY-{jA0b`6upDlpHWt6T|;ox1I4u-5?5WZSMo0w#D*4x$+P>MkuKQ$!iu_*1>OJl`dgD8;dJKM*lhe`d6vhpfJnAc^wz|a2$3SfTz>uuBR2In1_Z|RK=UfY)<lwhvd&O3njyOZ&D3h%_fY`b)4TN9=gqet@5fU>qNcZVD3`0$qvg?e>laT$boQDmEJ#YHcV&L<%67$-BFPQ7dPoVe%C5hk5lAcic<d`;zMu+_TghlTVYWd=uVbIr!W^Z->2UJ%Q(T82bIwk#`g$gIVbJIixy0^JSIIyjgz-;(0fUC%GbI4<5^5FIW^6Y$%}YYtOnP(;mkHaAOK%Ly`;Mw)G|%WjST5wlA_6U+c}*x)C&Oi}z_xk(4%8yFY4*msaS;@XV6$eV2`>`aU+tArR2m^I_BFotY;n_-bIy623R3>vE;%xY5O@do&Hg+0!cXLAlfrOeSbt2WzgsQA9ZC&(sN6&**ON63pB^du2J;ZCV>3E*?{u&O+Bw0(Cc0CwJNwjjgG^Drg+01hxfBPPrJ)VanB7&*_3wg#}-WP3$ynaFaUR^|~S7yvn(_*g2~r43?vGlvE~C>1_w$zC=PqmT*QAZb`(D(0C1LE%o+LuON1G0An)7I#KMhhz#)hfpDKak%N|GdMW;|K1?Ri-Y)VYi^!5>Jh}~tN;Y?6zLN>GR-^+dRyL+%wdPcDWIn<JLPtgvb=&7P`vAwF1H;eFi#QxVV&<It|AG;eq95uSe!yX-U1*aXcmmyJOxX5Z$7o}yWeuXMb|FfX8<T$^(AE)$0j)r>^h)_$5>g4Hm^(%NTO*6JjyTNSM%$%ah=OFM*Z!_e|P$2?=Y3ZOUlszPh|@~#o8%T18u;jaeNhJ!(&MNiHpZC&ZzWEf|Aixb07y_%7k{=%{B41t>~L4aq4ZyC*pyCg{RcGo)sgZ=+>W57)dV?mH=e%fk`O&b{|Giyh(b^rM+4u31!sc@UJ6mZ9h1Adt`JE-%>glR7iLeU1a{nP``+gT}AazC(=S;5&GOLO-D3wNiZ*c2YsE6fI4Lu;J$Dw3m1e}<P_ECe28o?W7wR)dWB<;(C%%JjC_FjHF=V{UP3sM04T)FCxP!yBqA{1@lio-jw~!o5mCK-iRucSd`FQ$hnAXZ2f$lHL^vEpN3MnS7Z#?kj00g)CjQ@T@z+T|RWnIV;{=^@z(9-~x0P3v%2@mpEVd8B=TdWH0U}?EF%JPKn#<FsxuUIT7N_<iemw-G`(qIzRtYJFh(%UA@6&Ust;G@k8&7ddPjR_~GVu-e2tB&Q9m1ysc2vXg@|LAr|91N6#PW~MglAw25SsDl@r%cd{Q!pAEcWu}?4(7~1(3?i2$~Gk>!$5;xSwJihK)8~S+C7xqtW#u7BgUGh+vGC0G=vQX~h!hh(yFB`>JlP&Gi~=E~*o;sLJ{}XHD@UaA*->OtA%Q!;Gx|4HQ~fiD%b5`Z#KK@;f5;Kj4Y`e=6d<*<w1T#Q&E<&TR?kW49&>BOk+Wa0FO4h_fZ}`QRi^5lt{!mL82A&;2iq)i2Kp^5=%?Oso^2F^T50fDSAW;8a!>=5>;J%A>)G=Y#n=O*2MOdZsKGMunqrTE%q=E77>;sh?o_SxB#DkxzjyOsM6sEXS#7B;(tJG^Pb}GPhB*0rG}GQ_u!wvtrPn2z7$Yrr$;^p{2%f<f}IdfOV$`A{-zFC9}6|4?LUb7ek-z$C^@VmUtDJepLNT%WN}d18$TgoQ2Q4XE6{4MbCJ!NE`d4-2alKGO)XSDEJB|=bM??9DX9tCpv`06Qdu3tL&9pG6m(gkcs%i1LhPVy<~TzbUo@q=fC;Q%v_YHCwAY=%**xOeS`W0wVY(SaweKr(4k9;_VMpSdP}R?nD2VWx<YQpAtNY!$ee7e6_Ye>D3io7`!QNRQ3@4(A^>Gb`hl)K0{&~9S`u8wsjTg2r#Lug!F|)(&!=up(0cdIpx)&8|F@_4Y$n{e&3KY#pwVw$KbV`Rrz~{9Wb@o^JFCH4lVxY-_C3;;`NqLW=A~=!zdw{){O>>iK);>08T>;W*oB=qkG=12<(T5uq>k#+swP;2rV^wAQ^8RN@c0bE%Rx!-=#bl78QuNgtAv&;ZKcE>n+G_<ugT(>us1;mAKx}%hWnN>05Oe)IuTN6xj+1M#xlo|Bw9!aGq2Q!j`_U0#b8C==?NejYmp)t?e39oFyBe1oGaK!1V(E|$1>PZjey8xX3b?|g@j(K5!_(XJL0(^7vY|zfEX%JU~aZr3S$c}$?qG<LaeVX`Prf&c+wU=zz9ufL*Xb+9+aj%BF@3dS*8F^x+I#<puDCnS7i+kmki3Uq4PK`Z3y-bpNJ;HM_6f3xO`2&Y<WP1-Qa8)0H(gGtvX?6ic*;q=Lgr6Q=0|K(+lFLbr2N$kS!ouF{_LmSpy@I8SOvPT?M~j7J^;h;sJ!Xw#rJqb;mHs;+yYQ(#SDS)4Oqqx=qZJa5W|2M0CkaJ>7w12p+3m1mh&lmSMsPuAq{MJX0!e%k1zca0!BNBhmD-2^@z~${YkT$T-Z<no^xx>uuLaLzY=tNn7ZY=MBJ0vjJ&G@l3ONFn6^O<&C;mH`(hePSYLRs;)wiWncWM?S$~J8efnYPHD$-gcf<E*ms#6g*dyUq(kZNayU>ngIHZ0P8ANx&LAw8uUgTh^hCk&nw}Ai=^2VD!0h?EddfEQie<ibevE2@XcFizv&B52cWV;aMxw_`>0lh`8>U$1an?!&C$aTLGOxKg{OA+L8L7LdTDZIS?lZ|Pt&H&+!+ftxbtVbMI%0<9xyb7d8fVw7XUX<+yoVJd#G=iG(YqGqV6Q4hn4T$VCYst1IH=5wW%RkaN1OV<f+;H9N*!Ttq;Wb!ZE~+VhSAB7GYr_Nac&zSCZg&Q6^EwttNDb6L$~J2?h!lCc4=BEzr>f)AePtf>aVQbYK6I9tq4pZTFlM;F67lDr;^<$+lmNyrfGQM^O*6;l0zjr$Xoc(8Z&x*l7IwVLY4Q)sw!23gepk2XrO;1;S*7h=>JUEnG~T|fl`dhM8ofyn>q1SRs;#Blx*hVC}fwzAZ^yASpR%T#|6su-V38u#g<-=o~yqE6UvI~hGa2Eg-bG+DTS3%q7)UTELC4f#f?5Kz)kaKoe~Tdr!PfHkgY(IfBx%?Rwia#<J8mApu!BWT=<I4;gS7a$jm`eoOH`bhzpO;HPtlK|K8O}ZZCCq7J+YQB;WU$WXQgW;>c|(3^_AwQ0RA(&rmfey(0C+3B{%hQE&&aWG@b%aH&UuyZOckeG?}N=h;Y??|Tphpc3BVeEl+yNM(k&i*V+A1;o>s4Jtg+^il@0B{*P7rz9i%8L>1y{U^!E`^!jlW(^oI<&XE1U{@LkhJwpOz3c?3si#^A63a<|b5sK`;_*iTMcGx$yaH>NIZ^(1AMhA$aX<&mvkm09mFTJ9lXTC^?32DBs~a-2qzvRoorfwKYcDXnX*%hRP=%DR^=^`1s&$={Yr`nM%X;m3f_DQVTb?iRId57fJKDJ?y@UyzBEAYHH-3=hgr1@^tnJagK%oV;$4H44iB3*LVMMSkI<bAtya5~Ei;ZYfJCDcg{66N%*~Vg*B#cSEh~N?nHOd=&IY!?N3G`)>J*TClmgiSzhrjqu4-rhNl|h!6?yxedJr7O3=G&av7F-WH5hP$w)7vW_4K+veG)<ATbVw19dDg3-^)KZktuN5AGx<U)jRX>UI(5(DfCb&rO9QvdUCvsq68b!d4H#A8khP#MB+vkJ*yg|^GJ61qfKXCv<+D%;HIW-j78Amc?%+!uT54y2Gl;~6?MTbi9HdZ;g%;F&(bVBkM^*iRrJ5oSeE>y9f3qW&=knlHFJqg#jL!0Kbm38NM+S0w6h<VZM+k{EsobWx=qdgf7Sr0(H32Z<qHn?wuw8&e7AAa4y%lOaRIx-DHp-QuCuLVyw4AxxbI~M^6s%Giy*Cp><QmebHZ9d8x+UEK$A#(u8YCUcsZ#O4FGPP};FaEy<ZTax+o8-9$`OnZw)Q0)t?!4WcykMu8tO?;Hd3`CXua*LE7;zr7vH@7>N6Hp+iZ)<EF%e0)YW=20Cc+Cl=L@P{TFxDIdmou)ui7X!d+p&vXx{SXyXTjyu<^fUUxwdW0NtX*OtiEHW}`wlr#aDYsEPqF(;~d<HfV8MMZR1f`MWpJaL6I<_DY152gvVa1~kxZac~an_bx*nNZ_o+t+%tW|_HexJ!z(p;xoOz;71Kd-G3U+#Ovo<((&N1FjukBM&WO+Ptcz1vAPHNooR{rNJ(ftXanUy6HGEj9>hkGW`5k*Wrl;50^{159QPLPVzCyv4k~TShlHC&OxsN>^K0+xNIpL#s4V;WZHo7^$-oRqaKSEHbNk%HBT-BL>Kl*7Y7kR?&igcN4VKj!<=gFU9K<4<)=wsXRb*o8-dc-mNCBLjA*tgRhNX`O~WEfd1Vns8<A@xF{O3V#Qpt|a|o)u$GXEv@1Fb)%Djgu#+Ql0osL+F7#B6;Qtoy&)4%f<@#6J?<az)pdQzT|B5%RKI$TK54q#G`@%q^(cNS!x4_;4-O-GsP*Iz*L0%lBkI}HOMK_LRn({d5}uQsVncMAM-^=T!}kfdq7ZNBap5mSns(ETI~iql6vk6K~uo+)cis_<gX@jkt9=Zi^=UQa5H!P0s{@n%%G*kS33dSd=+6*nkN-a@=kPH=RYKZ-2Y7T53s-%HAIBfo}LTD!vaJh@C3D2`v>({Sixf!mg5+~J+E)Hvg{L8rbcg$Wh<@+d?o4dJ~s-Gf%%aSdI$&9D`Jb5AQBveoCb5UD}5L#y&Rio91LSNEjj1!WR@kv$0g_?G#$u9+B#UMcXG6J}DHWN78BGM+T3Uui4i-hF?A1KlN*s<rGTuUUfR=+HYEH8YYswEoKcIC?Wgv1X&jEcsE=h+uG%do4nnKs2Uv3kT8ZrIM=*xr}{0%EML)+=gZSM(SAJo%D8&a^i6V2KRM$S|noC2j+b`9LlH>6b@O)Y#FGRuTuxU>&e$*?@P{eGr3i~k+OcV^H|wQ0F1@+X+P=swdN^(n_gTVk+|U|)wz`u@IK6*2UB?dNh=$JrTLo2!Mxpf2ADVsBwnHQFun&c0t___H{qB*gOm2#(JtHE{|k+=_>!=FtluU@lub<RwTP4E`96B&cFdd^Ika|g?e{tG<flBEJ7TAyEg*@-nRLZAfiCTJPd+0Rw(wNTVnE{PHT?2y%5hwhh^k_PyK82nE))Bo-tG0B7U_JCbNK8d1q=Q514Rq@eD~qZKtDd39SH2e0kzH<Fo(5kl<YV_Y4r^C#+2}DKnU-4W9}dSorDvJ4cCBrBX|T*=09-?1z0V8`5Qpll8imRc6vQW8pnF^-2Z#6=*3b10_yGbW^xR?K9Rw)3@R68F_1sWU>H`86tlD8A9{^TuufB&X<=N@Dtz>z%NTj`FYBf^FEDKy{%>Ew$cKN57ycDmQkydOjCXeyr|y{~Sk}Bz&62_C=-RFn{ct^`Y$pM4VTFIhwtonD;F8cTV%fj_4_(;>{Q')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import base64, collections, fcntl, glob, gzip, json, os, re, shutil, signal, struct, subprocess, sys, threading, time, unicodedata
 import xml.etree.ElementTree as ET
-VERSION = '1.6'; E = os.environ.get; U = E('T_RACINE', '/userdata'); USR = E('T_USR', '/usr/wine'); MEDIA = E('T_MEDIA', '/media'); ESSAI = E('T_RACINE') is not None
+VERSION = '1.7'; E = os.environ.get; U = E('T_RACINE', '/userdata'); USR = E('T_USR', '/usr/wine'); MEDIA = E('T_MEDIA', '/media'); ESSAI = E('T_RACINE') is not None
 JEUX, DEPOT, DIR = U + '/roms/windows', U + '/roms/windows_installers', U + '/system/jeux-pc'; COMP = DIR + '/composants'; TMP = DIR + '/temp'; SOUDE = DIR + '/winetricks'
 FOND, CARTE, CARTE2, BLANC, GRIS = (18, 14, 34), (36, 28, 62), (62, 40, 104), (244, 240, 255), (169, 159, 200)
 ROSE, CYAN, JAUNE, VERT, ROUGE = (255, 92, 172), (72, 220, 232), (255, 206, 92), (96, 230, 150), (255, 104, 104)
@@ -27,7 +55,7 @@ class Arret(Exception): pass
 def sh(*c, t=20, **k):
     try: r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, timeout=t, **k); return r.returncode, (r.stdout or (r.stderr if r.returncode else b'')).decode('utf-8', 'replace').strip()   # les avertissements ne comptent pas comme une reponse
     except (OSError, subprocess.TimeoutExpired) as e: return 127, str(e)
-def go(n): return ('%.1f Go' % (n / GO)).replace('.', ',') if n >= GO else '%d Mo' % (n / MO) if n >= MO else '%d Ko' % ((n + 999) // 1000)
+def go(n): return ('%.1f Go' % (n / GO)).replace('.', ',' if LANGUE == 'fr' else '.') if n >= GO else '%d Mo' % (n / MO) if n >= MO else '%d Ko' % ((n + 999) // 1000)
 def poids(d):
     n = 0
     for r, _, fs in os.walk(d):

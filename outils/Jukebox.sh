@@ -1,5 +1,5 @@
 #!/bin/bash
-# Jukebox pour Batocera 1.5 (Modif 101)
+# Jukebox pour Batocera 1.6 (Modif 102)
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D="${T_RACINE:-/userdata}/system/.installe-jukebox"; rm -rf "$D"; mkdir -p "$D" "${T_RACINE:-/userdata}/system/logs"
@@ -9,10 +9,38 @@ tail -n "+$((A+1))" "$0" | xz -dc | tar xf - -C "$D" || { rm -rf "$D"; exit 1; }
 python3 "$D/outil.py" "$@" > "${T_RACINE:-/userdata}/system/logs/jukebox-installation.log" 2>&1; R=$?
 rm -rf "$D"; exit $R
 #__PYTHON__
-# Jukebox pour Batocera 1.5 (Modif 072) - installe ou retire l'outil, avec un ecran a la manette
+# Jukebox pour Batocera 1.6 (Modif 072) - installe ou retire l'outil, avec un ecran a la manette
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-o~`OK%%T68<X%0Y(mC2uoP(E_4a>NU}oYM<_W#j?I}Or>$o9q#q*_!2)~Dzu40z%pupk@BEYel6=)YGomFL4zPv+H>;~_>haZA<sXmEtWAdf(dp5JvK5=7+0lZdOCmW})g69+lXQ$(MNSZ0I2*N1<<)SOcm0k-P}?lO^;=SFr7bSLRYupN_DcJW*l3&%I?Ed8g1mo~G=6^10q2*_;{4L#cx6LWruaCV%g6NI#e(&8b=mL2{@ok<aQ7;8K7aL9%i`KC`;E3)?MrQSXdrv--O}{GY#73P=FOzp?;yN%R{TBlzW+65$xU=^%k?D821S_7^}AMi6?Km3D~?Fmnmns|`{?@jfBomNhKOcIFO-FlhkSdNBbyyPt0^Q;&uU!Y>{fDwI23UZameB@xkh@^;*(vX)1vXl^1GI+$S?+vPd}*a4=VfpjEy#jv<<f2yY}y0=P2gKEBeZbv-xzMWzQ$s^HEmQ3s)k2G5r2|`2Dr~zI7>5r)a5J5`AV2t(~jKo61#9fu^qRsK6m#)ctO{djm92x7SRy4nHI&4v|^|jLqeJljV1$1Fe!VbAhvW`W?cn3am-~oWr=YR3}<0R3Xt9C>?qPYF+7w_tan%Mk0%5|5Med7K(oC#mmoHRcHHXmf>BDZbQoy<+<}>p8Y8WHYiY5S?F~W_ccOw3TJXxf867bxcTRu`=C#gGcQ%A*D5kld(n8e(P@*Jp&V)H-F?W2?|(A=Zo@Vf&|gK~Oqi$t{g)_%1fKOjrw0idm!3U80cJ}_Oq%D=tXOw|^8sC9y3{5wv09fpHY5b6OPit-ErLSZl5ruPQuJGC+st~UZLbWi6cCmyy}qEo{sqvCl2^lIpGHjf6Mm-yQrjZ?EmBJrM^Y{5fwd9nox#XwFe2uFKFeG)5+8xc$H}7FF*IDHY?M~0e{Arm=1x~Ep#9RQ*s8mXZY{KuI)%QR(+h^1=PJ62y`ui#^cK#@_s19as+eB6Wa~M-X={Wsy_oNXeu6G0qnDnCkPgQ__SKUpB*Y+A&V|QTo|!_civPF$4roB9_%&xt0JsNi&(OLlXo!MTH$@Jmf|u^z8mDTh+MyKAO2VSLgY$tqgl6_FfZ33T`V&=E{VzfCB>8F5a!%j&JFi!o=}MXs<UKDFR+0u@ubKzdi-y5CTglC+46YinmC5A+AgW*k4Do9OE{DO^?+$#C@Yg`!AX}vZ^ZlNxTrzbo;&QUX^~c;HW$Q;(xRA+2NKVj&A12@ku7Ii*k1BAo<x*v&bks&kCvC~JbL31tFFQtXz={On)~*!nW*em8#fMRtSA`j^l`k8{OE;rC=9coNf|X(>G^KsM#BL!!H?HGy51>mL2ZRg%XCw=@yy}!j!&}Le$2+5R0J|Zjlgmh1+JMm|uJ4@3M6lF)w+7hd0V{kbXL5Q`3c4sBVLH<1WneCfQ_sTZWn@l;#obgK$ff#hE4N>Js7M(nHQKVoHs%-~nN($icq-49uYvK(=r+*zF5M=80-@)bN9ZxHkYuC@(QnEwGNW4A0BU1_N3Ip_K~-^1$A80iur(}XLmTv-%+OXAirghKZ_z{Ouga(pu&&8FU~vPG%9Ac}nA6!?(V{5K0Tg8hF=}hTW@5Na88Mb(rh&G>RyHG~yb`|sW&yYAT$wQ*aipRS6U|BJd3IB%0A|E?uVYhcRZSb#Ote4@n2uly3K@Mlx?*aGG4E;cBzrfb;JmCy%PrZoS)$4Sd8heaBC6~14Keo+%L*-7<U<hI8TAl@Y@hqVBNb8jPPV)~JkAQkN=c9~@FF(bvBs*9NzR7fGlk17xg6%69T^r135v--w(zHrlB@85mHCs+V%$2g>$EC`J&h;(1t@7)Ric(=4M}$j!OK&uQ&qpKk&FFLG%|Qj@lOCN%<1}ASY&Ywk+W-q*#_B3mYv9w<Iu!#;2$pD@s>WNn+Oo&;)nA8p8pF%^ABu7$nOyM(|u@8!#;&wyJ&ihY=?a&`h0y0N}cRAX|<A>jVOf|7stqxT9y#A;N(LgmIw>kwiq19+}m`=OZRSEaN6xS8uu>1nx&(mBB!cs%7ezROiW|xMosjP7a7(677KGgf}x$@gt!^gknb?A0;544_Q%teV0IV-_%E08VQA7~?7jgOQG+S8*O<Ai5?z0BS)#%LskdxOETCeqbbJzgCgg+BKZ-R^7m4)x@KTq16-;8NWxx_^MF-r21s7+RSFdj9@6QheTxJx)J-8D|&xX?n15_zX024{b|NH~YK8M!')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import json, os, py_compile, re, shutil, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
-VERSION = '1.5'; NOM = 'Jukebox'; ID = 'jukebox'
+VERSION = '1.6'; NOM = 'Jukebox'; ID = 'jukebox'
 E = os.environ.get; RACINE = E('T_RACINE', '/userdata'); ESSAI = E('T_RACINE') is not None; ICI = os.path.dirname(os.path.abspath(__file__)); ES = RACINE + '/system/configs/emulationstation'; APP = 'org.chromium.Chromium'
 
 

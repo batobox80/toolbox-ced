@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ajout manettes Switch pour Batocera 1.2 (Modif 101) - appaire les manettes de type Switch en Bluetooth
+# Ajout manettes Switch pour Batocera 1.3 (Modif 102) - appaire les manettes de type Switch en Bluetooth
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; R="${T_RACINE:-/userdata}"
 D="$R/system/manettes-switch"; mkdir -p "$D" "$R/system/services" "$R/system/logs"
@@ -11,6 +11,34 @@ exec python3 "$D/ecran.py" > "$R/system/logs/manettes-switch.log" 2>&1
 exit
 #__BT__
 # Manettes Switch pour Batocera (Modif 061) : nom Bluetooth attendu par les manettes, puis appairage automatique
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-oCuOKu!D5WPxa0K*9~Za8+5g?9Sbj^IeLHIf4_Io+ITTHR!upOFVafNXt)?6OKczCiZro8%;UMfPVTjqL~$z%Eu5>+@cb`em}Ob*QAB>`e}Z&Sf>3PR^w_fh7kbzry#+puCSNyn^7+Xs>igR^6KI+KqHhtfTzGu1PF~(%5(<DpmB_3uSBeQ5xk`l$FLfwm%CBpRc9E`qXHwPYssG+Idl>7`t^kOl@tPOEqjAwHvp+cd5s{v#_%9)U!r%XcyAfN=LP)N-I}F_QINZ)qbcYgmEqFL9^XJcw{ukyKim#(MQS5o2HS)AdC)K7~Qp-Mp)rh%;}l*DA<y$6vg`1_P@XVd0T@;)5(d@5X!FJ*2K)FlY0fZVCi0g4Xn+Amk_%ob}V*L?1s=t)eVkZ1=>p*ms-ASWbP%LA>zGHD%+jPcDrJ|&#r8puN&L;#&*mi`*uOk3<n!m2T}HLkUi{W1)Z3b=}Gtfy!(F6-xnr$S_zsf$%WppDq0#-^gFr9%LGl8Ur~ZX+$h@3uy+YG54%4}DwKO0BuVF~serMJ?aL^?BIRfisw!hRTch3~y*$C1_~!u5jiw^dT%Zeqo}hK$2-H@I5jWJ}6i&Qk&Gvm>iUx|d=i<?WMikLM$kN$)Z)%zc&*sLmdujK`$qEgMD(7lh`fUxD?;)7T>Muw9g)skraG#862<B9*)KYi})E<`B)GE|*GNdKVt+{p)@$LJn-PBV11o~qy>jCrh&)-B5B#5m2D~u8lm+n1$1k5Hz44Mbf%%xfZ&O3B@(uF2i&Q+VRk`?iQQ;DWvqDE4nEmg+(J@R(Vw2f0Q(e}8ag#f~WrWc3w!*_tD=ekys^xcd}-<R){LungSzd>m!m!3p}@gP;j(A$TT2XMmffIcl{AyIe_MBXkI6-GkCc#2MGf&TjvMul9dTry~%R>C*pDxzEQSP3fuUS@P65$1vLCYM%F`v<*2FnoS*aV?VTg$cUI=&~u0%3zUgrTz#krb^AN>{8mDd(W#oS#XMuy&UiyTUaT{H6q1-(QbeSFvTuq!~}r5!}k=_4NgJixVynimpXW4u61QZ!Cl)`!f7g)7gq@0$rVzowmo37p$^4;k>~9P$93ZRlwqFHt9E16LP<JiQet>#>4xQ^VXo)psCrmROq?~>rdP(S>ai7v%LovWuz?Bj(F2#=#nx_ioJjbspkJX{sRP+Ir*adjA~tb8_>skz!XcrHTU|Khn~6{yr_y{FfWx=~su~#On8{kEE~BKqHd;DpbES<TQx#cyV>kn>a1v%|Qp09z$Asq?dLeGAH$24abVE9tT`QlL%$1_(J~;mF(qvN4UY{OvoB$4HJG*5;KP5GBd!Y8&x%_r`6YZR_Z_`8R_B`cFhW|+F+*tXkxjH((Ge!mM(}dYEOuJKGhFBofq6)QYKQQ%h$1PL^j!a3ww=Nu5tI<V?*I!>eMlcYwz=gn_`ni-k@}lBXzyL2S3T;;4%M>F(`HarsW2`QGlOV6^2#guCUG&bUv=kOu;<!e7jIeo1JQg1_F09)PJ?0R;M^x}xAndOYL5VQ}3R|Wa+XK>8;hMRe9ekb9?7phNi#1A0i5z?Mn!ceQ&rY6j5@#ueF~%vCfLIi|8knc;?(>j*3>XeEAOz&Z%6RQeF^z<cUpO4&%z8v{ykH5F(P8ZW?g1gW9Rpulo}Z@}BpgSCbpqxzVro+vwbb%KB_cn9WnL^21xEn0*^~i>2H-3d`dX~B_+0N`#U%i%Z8zO!5iICcqRFV{yO*pSlxPv(zUcuQ@}OmWd~a0^8{H5{cHKv`IJrqZG=STQN%VMZq)U_kZs!Lc_Bi37?yz?6b4}|gyN$!t$F7BAh&1MaC~v%`X~+m0qd~kBp+1e*u(D!#*D_v$Kq$6R?P$*Lh~xpUjq%X*A}_Wg9k*qHm#!NcFmQ6T&gdN1oOb{Ux4Jf{U95xTJ0&+Y?!Y|G*c+`I56I{RCM7ojuP)5|WF7tR#PI#UY}w@3{{Vf!-@E')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import json, os, re, subprocess, sys, time, urllib.request
 import dbus
 NOM = 'Nintendo Batocera'; DUREE = int(sys.argv[2]) if len(sys.argv) > 2 else 90
@@ -108,6 +136,34 @@ case "$1" in start) setsid python3 /userdata/system/manettes-switch/switch_bt.py
 exit 0
 #__ECRAN__
 # Manettes Switch pour Batocera 1.0 (Modif 060) : ecran d'appairage
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-oCuOKu!D5WPxa0K*9~Za8+5g?9Sbj^IeLHIf4_Io+ITTHR!upOFVafNXt)?6OKczCiZro8%;UMfPVTjqL~$z%Eu5>+@cb`em}Ob*QAB>`e}Z&Sf>3PR^w_fh7kbzry#+puCSNyn^7+Xs>igR^6KI+KqHhtfTzGu1PF~(%5(<DpmB_3uSBeQ5xk`l$FLfwm%CBpRc9E`qXHwPYssG+Idl>7`t^kOl@tPOEqjAwHvp+cd5s{v#_%9)U!r%XcyAfN=LP)N-I}F_QINZ)qbcYgmEqFL9^XJcw{ukyKim#(MQS5o2HS)AdC)K7~Qp-Mp)rh%;}l*DA<y$6vg`1_P@XVd0T@;)5(d@5X!FJ*2K)FlY0fZVCi0g4Xn+Amk_%ob}V*L?1s=t)eVkZ1=>p*ms-ASWbP%LA>zGHD%+jPcDrJ|&#r8puN&L;#&*mi`*uOk3<n!m2T}HLkUi{W1)Z3b=}Gtfy!(F6-xnr$S_zsf$%WppDq0#-^gFr9%LGl8Ur~ZX+$h@3uy+YG54%4}DwKO0BuVF~serMJ?aL^?BIRfisw!hRTch3~y*$C1_~!u5jiw^dT%Zeqo}hK$2-H@I5jWJ}6i&Qk&Gvm>iUx|d=i<?WMikLM$kN$)Z)%zc&*sLmdujK`$qEgMD(7lh`fUxD?;)7T>Muw9g)skraG#862<B9*)KYi})E<`B)GE|*GNdKVt+{p)@$LJn-PBV11o~qy>jCrh&)-B5B#5m2D~u8lm+n1$1k5Hz44Mbf%%xfZ&O3B@(uF2i&Q+VRk`?iQQ;DWvqDE4nEmg+(J@R(Vw2f0Q(e}8ag#f~WrWc3w!*_tD=ekys^xcd}-<R){LungSzd>m!m!3p}@gP;j(A$TT2XMmffIcl{AyIe_MBXkI6-GkCc#2MGf&TjvMul9dTry~%R>C*pDxzEQSP3fuUS@P65$1vLCYM%F`v<*2FnoS*aV?VTg$cUI=&~u0%3zUgrTz#krb^AN>{8mDd(W#oS#XMuy&UiyTUaT{H6q1-(QbeSFvTuq!~}r5!}k=_4NgJixVynimpXW4u61QZ!Cl)`!f7g)7gq@0$rVzowmo37p$^4;k>~9P$93ZRlwqFHt9E16LP<JiQet>#>4xQ^VXo)psCrmROq?~>rdP(S>ai7v%LovWuz?Bj(F2#=#nx_ioJjbspkJX{sRP+Ir*adjA~tb8_>skz!XcrHTU|Khn~6{yr_y{FfWx=~su~#On8{kEE~BKqHd;DpbES<TQx#cyV>kn>a1v%|Qp09z$Asq?dLeGAH$24abVE9tT`QlL%$1_(J~;mF(qvN4UY{OvoB$4HJG*5;KP5GBd!Y8&x%_r`6YZR_Z_`8R_B`cFhW|+F+*tXkxjH((Ge!mM(}dYEOuJKGhFBofq6)QYKQQ%h$1PL^j!a3ww=Nu5tI<V?*I!>eMlcYwz=gn_`ni-k@}lBXzyL2S3T;;4%M>F(`HarsW2`QGlOV6^2#guCUG&bUv=kOu;<!e7jIeo1JQg1_F09)PJ?0R;M^x}xAndOYL5VQ}3R|Wa+XK>8;hMRe9ekb9?7phNi#1A0i5z?Mn!ceQ&rY6j5@#ueF~%vCfLIi|8knc;?(>j*3>XeEAOz&Z%6RQeF^z<cUpO4&%z8v{ykH5F(P8ZW?g1gW9Rpulo}Z@}BpgSCbpqxzVro+vwbb%KB_cn9WnL^21xEn0*^~i>2H-3d`dX~B_+0N`#U%i%Z8zO!5iICcqRFV{yO*pSlxPv(zUcuQ@}OmWd~a0^8{H5{cHKv`IJrqZG=STQN%VMZq)U_kZs!Lc_Bi37?yz?6b4}|gyN$!t$F7BAh&1MaC~v%`X~+m0qd~kBp+1e*u(D!#*D_v$Kq$6R?P$*Lh~xpUjq%X*A}_Wg9k*qHm#!NcFmQ6T&gdN1oOb{Ux4Jf{U95xTJ0&+Y?!Y|G*c+`I56I{RCM7ojuP)5|WF7tR#PI#UY}w@3{{Vf!-@E')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import os, re, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
 E = os.environ.get; ICI = os.path.dirname(os.path.abspath(__file__))

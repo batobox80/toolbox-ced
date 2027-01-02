@@ -1,19 +1,47 @@
 #!/bin/bash
-# Depannage pour Batocera 1.1 (Modif 101) - trouve ce qui empeche les jeux de demarrer, et le repare
+# Depannage pour Batocera 1.2 (Modif 102) - trouve ce qui empeche les jeux de demarrer, et le repare
 # A deposer dans /userdata/roms/ports (partage reseau : share\\roms\\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; L="${T_RACINE:-/userdata}/system/logs"; mkdir -p "$L"
 N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0"); tail -n "+$N" "$0" > /tmp/depannage-app.py
 if [ "$1" = texte ]; then exec python3 /tmp/depannage-app.py texte; fi
-python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || { curl -s -m 5 --data-raw "Depannage demande Batocera 29 ou plus recent." http://localhost:1234/messagebox; exit 1; }
+python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || { curl -s -m 5 --data-raw "Depannage demande Batocera 29 ou plus recent / Batocera 29 or later is needed." http://localhost:1234/messagebox; exit 1; }
 python3 /tmp/depannage-app.py > "$L/depannage.log" 2>&1
 exit 0
 #__PYTHON__
-# Depannage pour Batocera 1.1 (Modif 101) - trouve ce qui empeche les jeux de demarrer, et le repare
+# Depannage pour Batocera 1.2 (Modif 102) - trouve ce qui empeche les jeux de demarrer, et le repare
 # Regle : rien n'est efface. Chaque fichier change est garde en copie, chaque nom change est note ; "Tout annuler" remet tout.
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-pO5O>ZQ(5&bKK06}X&J9dm92i-=}tSwj{>yfkzA35Ee8LqmUy=3=j$3XyJ_mbZb<dCd<$SFYX>3@=6lJ|=2o*7AN8%P#==pl>6VzKJgW9g53<Em;4<M)pCPIQ%-V()NoY8uya<XC5S`2Brrn?^+Vg@F@SHMVNws`Slu-Gd21uVwtkua#bCTVdjjE^OXQ&#f=1W9e+LGPZOsaQ#(l@$&~0@O|kjd|x_zo>igIMYJ(}$Ia~4#MIbf>a=?Z+jF<oX6~w8dD-=<HZ<+V_|jG)_R3Z^EHU=lyIIkFDh&qZ+mwT3_kh7uSJB?F_ubEpj9fRau1!7+ib4*Gy6&OYUN=_G^o?oYu!ZtQ=j%t)|M}@}k0m&CxObr|44UL`@8o2Md;7TxtylXwCh+a%{KRmG!-2y=hQnZ*vSp1eSFJjV61SE4P@AkVPzH;SJ}c~>753X6>vbl#C0#qyerH-vG5XzHedB1Xd>zZ!SHsv>{aCIpTs-MT`u$z{{T+YbxVBL%t!CEH(c_{}3+M8FCUe;`hNjK#R1621$h(JO?iSHJ%$^&S+wi_M%7jMM1!8Q(^-CGQQ#Po1TNERPvv>9bj+e!-R{VDi<*rhBt7aOv(5eZp4mkp`Rm_MTF(`$S#!#~Rm@Rb;LEq=%>C0N@q94hU)-{bQ)vRr}+<B@u{zwH=;DSVCY8T69TOwpfFh;Wa*Dd}PGk?2rpS5W)=2EZhLN^9cd$RPdv~4NK5I@z-yZay!-+e5)htgC{4EnRiltav`fB#D<2@+V={k`3cAaT|HS6?G$V@3>;$B@j7T_K#GktNc#b?bT7%C##~C<2^~X^Kp&a44j$DqLueRO8o7TS2{;wr7Q!YeZOEsn;j!55GrfHuP&@RQ2@4syZ+qY=CQPc)x~gRc0EcYruoC1w(HPB`=|b>JWXEF}Z=`8${$|XQ|v7NVrCcQZ>i@H%lza&B|tmLHnxEO|9=Fx-DU)U1{XyNL?71d8`|k8Lw6M7xfOtaQ}YAy^gBquC4Nsx~+2@WmqxVI{MehVpZ6gH|a>vpS{nkC#T>M1GO9z$L8J`6>1&rzv&(j4agL~FcK38+-GzjB6ZtfF%)>aZDT^b!Bcl%6;9{8wdY)T7#-H=I~X6#3P&rpH2~S*hx|ZiS@$W>PxQ~SosHC+?!nu+HR_B>3Gg1p3QMN}*R$nD^kiv(IBWW*7Y0`Ku_fTL2@oA)0|@bRgSbqEt$TQ8M}_|d<O_H!-oR)(r!v<Txm@CG&|~snGe_wve{>5ctV{~d2{z)x5IBr0L{*JN88Epr@s{DzUK&?ANYm5KDOcp9$T5OLtnd(S;o^l|uLBdFHuQssdk5-#qE05K>ZLk0HC(J0OxTb)ILK5hw>C<v;y};m7ATKER@ZG^dy9Gm&v4Kp&?GoLF1Z32YI?3=GT?fhw+kDM-`eX2>4NzH%wx6gHw=u!#z{P(NWlB+5$q}qd?e8{w@?a!g%j}WW#cA@FWHqIK*E-~p+ln~w&FFku%fN*Duiwtk8)TLf9hHHj}lb|a=9+yi#*B=0=6gs_#8P(BUy|~!~rP>1Z(dWUYBqXb{{;k1rfv2ka=4-8!W)$;%U_+<k?yG$<v*B=6p^_tW8V(5};K0sH`5vIBRPaT$$nx-t&QHMcRAY5SqbIT#)mq7yIE0C`!k<_pDMf2HsaQdI^3C^wztv&z3?P)3<U_ATrBE0l$UqSQa*%0yRW__C)r1#aq&^Qm7&I>h3|f67Y@uqtxCra0paFMR_YgPehk*q8w1vRST>}rut?}o2k?csnk6*h=Q~hE+_S2;^tO}=i%PW=$1Rv)GTHf_bPR@RzVUg$n6F7&a@vev(Tm4HhZ&f6GLPH8z%lzA|qv~1p01hkuoG%)xRV}-)5E6__8e`gzK5)(-8$OEUp<yZDiJg>FmlPdvaYj$+3roV{b}{E@Zb(eE6+*J31)oO$5n%+bknvJ(n_^CtomVeWr6BZY&>4e1o8tU_7=i(8A-ht7{c&AH2#8*bk#0Ej+Ffddv$(Dy*4dfiMx7wJb~VY;%CKzyT$YQAIASr@w)e+hmAD102pY!oxCG1NpH7%<W^K&wl4O!UiPG)oa;;M;M-Hy`f-sDja}v0I_^Be`9Ic2D!@$OY?qqSbWsKIQT13{{&i$omYgn<JMQ|(ztCDbC0GD_kt;V#EWN4Wax>GU=X!i$J?-+$0|uX;9F!8Q3)yc4)K8^5EAn6NSwt|UC7Hz>VEW1A~2CW5|vo`C1gTmGzswXP4Zj|Tp=%eR|f$%SqNqtg99$(l2n2M5pl(M4@NLTUL;plv8HHY=0E}_6~aZY)q-`ohX_8{3QG<o??@7%sSfqbc)unZ_1|#hJs|}3ui)eJhShnlQzqMjJI_2gKY4%#-0*ObVBw(HF+h3N{WX?=8<gvNqwla1GX*#kK0x*7h@<;zP(cqw9bQT|IdGOr5>iETvYpQn*WBQM_d^>bku{hnt`*h7gQrQN3+-196k=&KAEMOB-SNqNu_(u&;w+NtPTuY%02gm;7L3pO2Ji!yi;(18(MY|rOe6JTkYkB?0~a}71_;v5RB~y7c+H2XEnVJy5)TU|HP**>DBK4lSL;pGLedmW=o06P5cykkKUL}9n*E6^r1ZbWwMPCzX2we=kwU?cY>D+s{2r2+jr@O`?O=tpkJJl-EnhCUI$O|P>cwoGxU_Qxy>z`{XE+n~N&7K#p75w%^XC=`x^Fq)GaA%v>*!R6$U`X=l7p<>JinNna(8cSg@_92<N}y8r*X56Nh#7nF0U8d#{Qty^y)%TF`+1xaA*VgM;j3R#luBizkD<sweQ?!=vgn8pv@<bB*b8GK>nnwohy|y0Zov_vK}zU&=_bBJ0zkho(q<h8f*}UF_p9gwmDMa++B2y?GGKH@LuX~<b2>ym=ID4!U|e$l_?0+8&1UM&Y_YJe~BBGLR#CZ#8rHWS}BjNtovu|!ckj#k)F+oNy8IZIMZQ_ek+e%x2pziE%B(N+!p<{#3i9-xx5zMw^o=Il*Gmui%{giDJAZgAnkk~_l>d*%?Sg|5n5GPlvywBGF#1J%jtC@!%{xB2`0xjOfo(8vWWIu6gbu3^wP}umg^gO$K9VVx{rMJjxWaFOisDmbaMUu?L@skpPXH?-#Qsj&wo&_ZqLs#`}XYe^y=-kx}MyglR2fISC{8Mka_*2rrpQa<LP8dEW1+E$?NgiG|s%~K2FbGo%K^E-%d`x6Sj6T9bfheuTQ3v$z`wa?DFL50*2f$DEsdTCcb4G;Y%=amP;f9(8&KEJ8bWV?)GhsZBC_v#0J3s)Mk4hd*#nt|J-g*dvcFEYq7VTp19Iu-+6*Qi3_|8xLxXY$ip6D@zsn@*H+`1v<5M4fJQ2IRKbb0^%&35>_!ik6aAk8fFA<wXsonMfA+)xtBL%K(jN*U)&lR@Mu914kHxlvu%S^5?%se$woYaD!B}b2vJ#;%VndWOQrDG6TE2j-neYsP8y<Vyeu65tM!f;jKwO^Ln%qS4a<f9D`@eV40w9j%D>WK%3rycNK@Wc{;hZwVHoZV}DLKJ@{>5+(wv*!sHbWzXpjEPuZ=|Vq>7uECAHwe_-cH>&&G!Z5dd=~6>exWvXF*L@)$7Jvr6qCMTBB@cxArkbFq?ItAi{U36~}Fc?G}6iG|s*(yPu_XkJk>XEFV464B01@>y4NraCy6=e@F7zll!MI4>WEwzW9ef1jJWCh%L^Y)*<aw@nw)s8CkRqJN?D;7=j2UpOYV&SR|xfBHeys^#KIpRrmcx#-qA3rViwtEC*;onXPbX(gFnNpZ*I^Dr4y')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import glob, json, os, re, shutil, struct, subprocess, sys, threading, time, zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = '1.1'; E = os.environ.get; U = E('T_RACINE', '/userdata'); ESSAI = E('T_RACINE') is not None
+VERSION = '1.2'; E = os.environ.get; U = E('T_RACINE', '/userdata'); ESSAI = E('T_RACINE') is not None
 TABLES = U + '/roms/vpinball'; CONF = U + '/system/batocera.conf'; ANCIEN = U + '/system/configs/vpinball/pinmame/roms'
 VPX = E('T_VPX', '/usr/bin/vpinball'); GEN = E('T_GEN', '/usr/lib/python3*/site-packages'); MARQUE = "' LE CED - Depannage : score envoye a l'afficheur. Supprime ce fichier pour revenir a la table d'origine."
 FOND, CARTE, CARTE2, BLANC, GRIS = (18, 14, 34), (36, 28, 62), (62, 40, 104), (244, 240, 255), (158, 148, 190)

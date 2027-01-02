@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modif 101 - Partitions 1.5 : analyse, reparation et agrandissement des partitions Batocera
+# Modif 102 - Partitions 1.6 : analyse, reparation et agrandissement des partitions Batocera
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports)
 export DISPLAY="${DISPLAY:-:0}"
 L=/userdata/system/logs/partitions-app.log
@@ -8,9 +8,37 @@ tail -n "+$N" "$0" > /tmp/partitions-app.py
 python3 /tmp/partitions-app.py > "$L" 2>&1
 exit 0
 #__PYTHON__
-# Modif 101 - Partitions 1.5 : analyse, reparation et agrandissement des partitions pour Batocera
+# Modif 102 - Partitions 1.6 : analyse, reparation et agrandissement des partitions pour Batocera
 # Modes : (rien) = interface ; "boot" = travail programme avant le montage de /userdata
 # L'analyse ne corrige rien. La reparation ne s'execute que sur une partition demontee.
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-pmGO>Z1mcKs_40tm@SyFD2MSul$MMN$&SR8!Mz+AyLlidC=KWmQ+T>s66rf&gB|S!a`7kVRrSKvn^QAUpRznO~A~?tSmot8P;AOp<{IZdSd|`+d*7<-d7yRM&lF+b4%lj<Y(q)sxASx$T;sPo8J_JN*5-zU(>~!e4lB+|*rJ_d3h}=Dh6(>s)p(&ll~z$!@Z;#*44Asw~3jW!bK|#;Pe@DbH3-<2e7KFY)I$*5UW8squT(;OANGx~$SO`ro=)nY@_WGQK+5esJl#t9p2M(ciYR>&3?MXban}%UXuLDC^R#@a#?7Tvyv4*A@@uw_V4P+Yfkn($qZfQQK~R>g35~*K9Vnh!15!K9uFQA2wN=b*0?trR_kl8`IjXxZipG`|tl{cLX0zp1jU#JhYzPZ6i0EJUJ+g>sxbB;01m+Oa8=Tr;i;UJ9+Hl(M-ACV9VRy9O{Ux+P>e|yt7ygCq8_1aQookHl<it)054wHG18SUdt_}f4Vd;8y;4EJ(p*{iqC!(o)zYGqc?r+|Nhed{U!fiG<|1oGjm;968fmB%uUl2;Z5G;D;3Q$e`i!2<VCUl5Z_%vn&aDZYl_l+*IQ#<XEqgNY|8m7dH&9n&Mf<?no^wGrhJd<<to;O|9g(bo7xn;xz50a-kgGU&=Cx~RgD-8!=hNEvmCkoAzx)13~Ylgo_xN^3Rxe@;^%c;vo_a#$LUSW<!yUtoUOnh88R<#R$V&6<%c+oX!WO0{E1`!^20rPrg)fHc3a+LorTmMui9o^_G_^W`qNyu&7Bj8-~Lc-Kdf!tsnDNwb{%Ej{QRHBh>+l9+kfqcCs15-@T*@#W>q8N$mbZD+wvCT{J>aRx_;BQyldU`x3)4gaHXm#G_l5|pth!JTz6=?_MU1hR!`OTtTM|C64uw|&9V9OKZ9s?q-$kOy?<j<Keg{m2hwgp{S8QKa@(0~1M^_ZilTRfMLx$OTn^G#TU%HVzJo;W63Y~g#fYXevZz^t|J@3c3VU1TmO}fY%DPSVPNch}S?O;x=;hSBwm9bVtZQ=HW@h_O=35+w`-d5KnJ&F-`ns5!t4)Ec#2M4%>c55-o2tBSt-sR4cMp2CcMD$8ah2z^W6RcB<2IR|f3f`lX@I7*H&$c<g8RVQ6R2+QN<4DpZr@p_96V|6>Z-{Ka_u1!PLyC>_6~=4_7+#G(iLFYK!@UKmgn0a9qB~+torMz`D**2EtjP=XH-fU@2PrN5)F1eUkyW#R~8oMp0o*rVXJ~{iE$YOBvaXdh4`t1Tzbd0{qVq!2LDtTUx8Z6foZB!dDB;gF!4IBV~bB6$7FS}!-ZpdCIjNQQtd+&9Lg1>YJ*8RY;tXt%OGhO4VK2yq;%7mrYfcyW4H#g!b>zajWX==-cjLshVT$l+_dWq_JE3&Ete(a;ReUE2x}-5l-e-jkaimcxi?K+(fO7&uhwHsU%#s%4tRDtpPydMFYye&F7QJ<jcr>9(1CC{Z`!uJ5r3g?8ouZnvn=0hXc8Q{LBNoU&1kJeDI5IqYKxKP8RiG#JaeD<UGQsS;3;mvSU&y?Q)MV<qua>{>}HG4d_2}}|AV8cUczNC5k?Is!28Riv)L)0zB)ZRU%dJTPkx)NGtfIvCT6!b7kdLcUsephDDbf9y3$?Qt-Lxk4V~lmdx+c*^RpLcr*pFP!W_RkJ^nH|j-@_&2U^yod{dXOFVsA`Pgz<dFuTplil&E#V|IKon_bZt&%T^pd_7b8uP9mTti>cH`wDBCUIIskL5xX+a!{`|Wq$hsf9TNGiW2B3A>Q7kvZ~+(ae_FhuNi;wP@`$5GxO$XCggl^bas9=d#Mjkj%F`~5NGlC<jM1k8RNN&ixVZ-<<<PF)3ft)8Tj?l;`mjtA(l}{2P&8mon{SQ@v$4x$aQU>cXUhzokiP~Ds1@w4a@-8DH84a&8BG?s|{n~RG#QV-j=cqXXYB4>*TwZE}p#ck40XOoAsunb`>y))U*<MEUvJxC1hQem33ngfJi>IVl31M1?iOG(U9!S0Yw_;!s>B2<e!gr$EGKVWBp0ap<B+t4v<*Gn&)Nx&cX6^ch=UUg$s#N3%ONc4>h`&Z-2PFI$s<u@Q!+X%D)b&TStA~*VZep5g!T)PL+3}tIm5#4Jh+?^2C@+reZRLU5rPc<vhee@mX++swg9aor4pVC2Nz>NPR#Ja24E!!@^GHR;Aia%_R*Yc#+jvb?^KN+aJN@WmeLYm)!2MSxa!6LubS=VVzZTXZp?5T)<|EpJdQ$T%Ogm*{!Wgi5jQ}LIr1hN~0SKg#wRY`$QPkL_71>NTu8~nnqDKrP|cY8s#ERfB?u`S55xTO;vRR%dtpUkN!WbI594(c{b{jlU4h=gdv)$a__G@Q43c$2D#%6#^-&tff5MYo=Tu0AqJ!+&tP^KtT8D71C!e|ErJOe`@p(V{8h(TsOltSqq(d7K;+0g3HP|F#bw2nvg_@?Ll+H<St(r7L=Qp&Np>0w`jZwg<~LR^Wf~amD%&`YZNRKnDE21mzvVtHBfyE-7X_qy)DdClVKPfi?Ihtm?=g%;hFW4FA1TuA^WRvWW}Lxc2(iLr(FOm<epmyU>H`JCppp2~G(UDPCMHmNSrs-FG+Z|YA|nJz58R27J=_|O$CwteLk&`L>EHT&qh|=~BHkkp9$7z3%Qe>XXB~F273j3H6#$o(I#`JBp4)YE%b`l7C=faW+ZA@xLy`tn{^*5CLy?Ttuqh=6gd#)8%tvYP0(<iUUFq{yggMX3+8Z23NHAvi^tceaV)wN~LJo4DF}=tTCDui++0Sq(Jup^~aAdt^Ad=M*E+<$6L>}vCq9d2N6LIMze>C_F>fzCJ04}Jf4Q&w)1EVbY>Mz~cqd73kjThUy?EV*Rev){jM@$pBl>~^8r3S$%ZIj77pk$*Z-nUbSaYoL#hT){s<BFxqMvJ?rKDDDsU2m|(o^SDM@Jc$a-|Tr6<Z@s@r_NSA9nACGE*V48`|TN$cmeMLL1rYym;+mxC00aoWo}_!c*b~PQ$LHRl^w)ur0{xAilrtfA&?y_xn7UFM9$!2S&@?66EmI*#~K9~%TmqQi&E5@OUQeWA@`7;`Yys4NQIhvFr3jtWwZM8ev@pb`hCfZBk@UIwAltYivp|=DSw7Ej|iqgm^Gf95y9of0j)f01!U7)5MIghW)Ca;Urwh}>dgkz@$;`RQy)Rv<?qRpzE&TEQ?})%^Pwvu^OioH@`gXZg(rx)sd=`6_)vzYZbhq+)#8~D?Z86%WgtmeC5Y#cjP6XFJW0Y>x_8hFVdt{UB+DCK(vvfgVu0d@2zYdK(?Sdc{ynWLq6R6aL-eQ!GKrv!9E7R!;Wu7OLgCZP*N{%4+&%&4@?Tl}WP({)g%@Qp(kdTeiqW}Xj)F5tjDG+9Ke{AhmtA-K30Kb2s2+*20IWk)QjkInO*Hvc7+1EjG8}QqFy99zCG&d|t*%aGnhe+@t9fWFDEXl-pFfuRlgW}Oa%EUpMk-vrdnEZE@s?KRTid@+F)7_|L{02*ldY{AB|sjM(!K016|oK7-u=dUu?>tF$cC8DiSrOtDX>MR;JmwB@pOxcmeQ(zirR-V!Fv3Kpiv24(_TS0z>J(q){3-H8T?uxFoKdolOjS2urdtku<%lxaluHiye$=2p@Zsq%1ztcKv$fMZwo<E_)<hrQ^mv$U;?EmwfLiSa6D9V!SUD~xsG{$j8eR$Ju1&hG@{E1z={-T#1*BYnlqqmcGCsdz{P8Ox3_LUCUvy;8e|TKtYN|Rmb_QK0_bCSJ47aiP>|Sk0fyfA8Q|3casz>I7*hNC#<5HlObKB$<|8l0YhUk3?ZY6=5+236%xjJDcny(ac^fJ<_*v*02%zZS7!V`2I&fboJOQPmOBAmroRm<+zfZlF#57`e7~;VEx53Q8lt8~BO&uvHk^+$`b!SZ=sdBCta8oGGY#lzolHw1C?3$r?*TfBwt!-yL%XT$3G5d{H<SM%-OEKcj@C$~hu!(d%64$mCOStaQ6K3OJ=A5pPq5U<r=fRi;FftFJUODLP-i3IYkifnuThO5$$2<g;A#O2dI2F+%Oyc!4DpSD8gu$J^Or#D>77(f%K>Mv047~UTuN3JM>i`ZAAM9wCnN-qKdgG+vn&9@yfgo0&?GilGQ)yZ&10MBAIGyd)xN3HnecL-mx#_}t9%=A*S;6s)26USTwd(<mlEjMUTuD0i*>fZm>o9z+4m_nqYwO$Q9-^0kJKTS2q-03>W=M<y5OL>G_LNA7W044oimE*L>8H?!dyT!IL-$r(mCk0>d(Q@@(lCR)lg0PlTB7mr^gp`Y`>M)kOW5$8D?ey=_q-v2Kl>50>mA{><;Cd19#uR6fSgmAtx`ZN<{Xcx)>3fLE&^i1_!!z@T`v{`>X?X#MtvhGiSXlig-N=v4X9|GpT5pf{geBihbs#5HW=`U5wN{{FpE;d^Jo&ai05PqC`Nz6;wkp{WOg;(I}?0(mUrPmkwSa;OQy8gKY%WvClIxj`6Fn?YGf_x#Oas=VO_H4z<E^~GV!V(r*ho><-nu3vbnyO>4_@Q>koc#C)Wd2{ujB*AD*RzG~**8Xde*3!TgNeXc7cZ*c!k<-gzXlX!?*lgw@18jLNeUR{l{$wi!gFyDMe0om4Rjt3)Y^UJsOw=+5+0Gas8ss?6uxzh8t=my3%xZ%$AAyK_6TS01+raEPAiZM{fLh={YutZj?l*VKWcu}H$CANIRIO|jYj7xfM&#)4P^_{bW?S9JWaQN#h)?O?GAux_ZI5^>45|4i_Du)f~;qX1m>Yx{YXA%zAc14id7?|ujGfviqoa1Fj-2A4zQ2uTtU8-K5F2$>E#M#lMu0wPaM3w~lnc*M44;nLh`x`0u3iE`a?N!oB}e=`|P?<4PgL3b34=K{_9NJK`K9?e3**_<?r?pFPciAgEl6tPR)+{cdbfb4{k_9+|c94xs@1|mYt5(8~rJR=|(RYa>@0iEx|3S{C;bwaIZT><C}1|zwplpaFxs>N3xV5$*9(D5WE^(EvmBYpfJuJj;|G#ZM)tsW0s*{teT_Ya^mdl*cFDo5>O#}de~w)0-Qz2qlmNud)Z#88ftMy5tfK|_H~I;NyqN;;#YElPT(v|)<vRg2hYwcxXpv&-LIof=dyQLLPun#-fvV*3L_&$G)f4T_npUK*_&kA}yBXBZf(p2L_>DU~5ZxzrEXEr`k})R9AB^zxg_#rE%Ba{>N5ea)7Si>rnC>c~7lJ7sD0==|Ia<y91p7xV2uobMK-@d^dJH%IgEVt)GO=!{1_V(LfEO(gamfEizYVVO2-Yw`G5Z2IyA7YVyIuozvm*PZ-!8A7U?tfd`~#-LzSMn8=mGYK%nplGo=!G)wrquJbR3x+ofaA=I)U7~`m^iiQ_!K<+^at|8okz2^%lI;~8ovoCZGCC17yx}Z^9_}d1RGO>QlrVvT%SG#wt(Hb3!1uUmxlVdLye>Ll%L=AgbT~jyM=0i8lYkCJv*=X`v=LO2yQ;i_V*mVal#JG=S?1^erg49&s1u^6n;w|nM3Q3lMBE}kotm?<PYwA$GP!B&FO_q@rOK!(zkP!3YO6+8kSbZ&k?a#8c&Le#LwXs2MPUts87uB80RKLwQ{SW@PskJ(!ZKQSAF_4f97--Pc_B&X>?MF-U_0&9yrd*ah?tAG6^X<J@zR1|5YW^t-oft^vzwYPt=%xGrf>miNaQO@)l{_wD8;QUefz9VgZ00+^gh}F{4mpEEKjz13CEi~upMtBTAi}*A$Cb1=egxY{p|qNzkM=b+2shzzN(Ydf}7wk$4iM;ANd@jRK$#A*OnYPm5`rRTr*k)D&!<QaOj*|6Dx5&8jiX&UIN97hPCpLrLc?U-p{DJl{1o2HT{jass;34O7;!CghE>jDwbst*TYvRJ!nS57Lkp|LXn`BE&F?XOBFJU4IUOwP+VywU`BZgt9bS16sGvnoXa0`SorCnxWNy56X83jNP;17Ik_;ii-lQS&1dG~#S61|g#|CZKAk7)h^Y|4ON>RPX@b@Ehna+VY0xypya0a+iI$!=#6>ghePfTF1S5Uz!;t`L^leDvfE$J3p?95~VA|Jio(*MEt+FtBRC%*vK|b@1?uXtrn`d0~yI6?vGUb9jV1z%knWcSA<`7GT2D4FH)8S}NGVE{^PmDr+v2GGKy{$(vMiSTu6D85n+gid7y>=1}`vz`U{nXgUhJRm{zaEUTZxyw{rpG>Mfu0G3X>$b+=qU*+mDYNTG6zSN($_J#sbD>YpwcN@Yx;&Bkqtc3`*O`LQmyrltNYS9#AfBFi{%>bxhS(PoMtGNP4~zZO8uB*ImhcJ3FytR%1(?)A^JhEy&21QAXR!K0-HUpgl_`cIm6t$#AGQkU$VCgF*G7?BA?ptk{o7m9uX=$a7i7(?bH!G9qe+6D4>lVVybYlFDncMg@GLfdb7n@3=Tm;hu8|DR%w<re27&#L2sy3Y%?i-u&F8&SWNz+X?x$rMkUFl{Der#X(+mOj3*k6Eh;V|BodQxF@q|=hSpNHn_W!M(;vFVFRsoeL!dCkR{V<O^l}nv+Yr7mI18!y{$P(T_|acAr6|#Gxl0>>Wq-ftRr6ghHhZvQH1Vx(U{fF!d>w+s*cxEH79f)pDm-UxKXh`7fn(Q|Q+!pI@ByKA1SszBOG~0F!)f|)^yLwbhpoV9?<|C80pfVnB8)fm9Ej+-Rs|zKHrm6pM1s@=VIxpJUNm?K=$W)iNk_NS{&C;8Ia)Zn2MSzIm=g?cgwJd|zq9R*P_r}_WhXJ0J}IAnyrYJc8o^#0-mHx|{Ui1Dhh#=V<kh`n3y7c}KKJ+|1&4&?YB`{a`;e;qVG=Z)O<?eH1X(7PfpEgW`1GU?A5KwmkJW`T$?nk}kOt(xTJQ|Hv7!b$MmKGy8Sjs3sGljKoYi|>G}9#Z3u3Vo*9`-ILA6L6z)rVIyjTc`N6qo_LCq&xYPgDTl0V!nEDg;x$J(DRp=#h-=u8#08+ymY1f!2!arLxcl~G)15c82$+1gPLm2Xizj9qJfnY1BMT*X|iD7sM#+3^(BgnMsEry*)l7M7{o(ORokf;2kwfZ;2asJ?(>b^o8=TwQIj2R{<|zx?jXgC7C!V5gyn4ieZPBHuCdCmuroUN>uLjjJ<7d@e(sEor@oF}YUN*gK$2AbX!X3@sk0Z66$%7+h$ZET3p?V`#6$o7i}N9Ka|BOykcS{j1<IHGnxDgvarG0^Wk+rF<+zz*gG5B+W%g$>N3fyAB30#eTu2e1*emge+N*_UADbxwalfg=NtvE7m`|MiXF!U8*nULVA(BRrL6)tPHa$G4-ga&%0AE`^2BYH0JwKIPqvSVR~P@k9{lJdoE}C6Kx2WQ@@aXyH(c7=E3y_6<Q;e@He3#Y1JQhkVq*m<r~=bxK}$ykraEX=@6-gXw`k*^@1g^t0Lf2Ig=jHr{{!Qie!M-ajf6SS&xGI9*VQrT#(sUq%A2eyekr%>JC?vFG={e&}{CG5p>566=#1Vhdv(yZX)voJlqP<&dOv`G3;C4sX5L*Lv#`l?0|u5D^Q35c8gMn(!?P_{(%>zr0S$^C2rTZBLFxk-*^pkLRvPZ5oK=0V}=j0{5NpY6=hxgwobOa+$n;O_lBJzY9Ms8BzN1u4AGtS^7)-V-LW7lFz`!(Ft|DRTCp1<e7p7-5?_!U_z=KT0r;PO`UWS1l5d=xqVNIs)54OTU_qFqd!!f|V9!d5Hd<Gf+x?;=@tfZJak<3TL_G%TOMr*`qynEU9Q=agN)1^Weeh8cRKa@V2Ric!n~0@|X!R|X8`w|nq>)kHQ!~L*=anz_AB`4KR2fLpU?}47V6kezXA^<{uBZK9Z+}{Q;g2-(<WQ-W_DtXA;Vnl}JYqggVntL2--5u*SCgQPq9$EJB`qn1k6V1hAM5sQ192x%{B%Ieft29vYpML=kQ&HjVq!*+<;U%delH_9EJGRYL}yByu|y+U0N=$<N*}->PtVt4)dy7bljcUtQ-S&saotIbCi*=bJ3D-5o$m%C2$zGWjPW0_ODQORTUyyW0&4;HM>N*j;d?u^3%4Qb3|LB<Zg|O+VwC*$pRDkc;@JMzNUa;+G~s-YTfyOkxIaaMrN1a2f1%1mRATtzPrW6n=wc!qaGLoTSDM?Tr)(6dF()o7AA`Nj=wlgSh40Cw`Q(oZ&v0k_HxXp+Ig6rSXb6@p`LU2Je%%#6?Mh<ST0SoEomNAcdv5((?W@u%_uu{xw7JF>')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import hashlib, json, mmap, os, re, shutil, struct, subprocess, sys, threading, time, zlib
 import xml.etree.ElementTree as ET
 
@@ -306,7 +334,7 @@ def creer(genre, dev, complete=True, plan=None, k=None):
     else: t = Travail('Réparation de ' + os.path.basename(dev), ETAPES_R); f = lambda: reparer(t, dev, plan, k)
 
     def run():
-        t.note('== PARTITIONS 1.5 (Modif 101) : %s : %s ==' % (t.titre, quand(time.time())))
+        t.note('== PARTITIONS 1.6 (Modif 102) : %s : %s ==' % (t.titre, quand(time.time())))
         try:
             if genre == 'reparation':
                 with BootRW(): f()
@@ -340,7 +368,7 @@ def programmer(genre, p, plan=None, k=None):
     if os.path.exists(HOOK) and MARK not in rd(HOOK): raise OSError('un autre script de démarrage est déjà installé (preshare.sh)')
     if not p['uuid']: raise OSError('partition sans identifiant')
     with BootRW():
-        with open(os.path.abspath(__file__), encoding='utf-8') as f: put(DIR + '/partitions.py', f.read())
+        with open(os.path.abspath(__file__), encoding='utf-8') as f: put(DIR + '/partitions.py', f.read()); put(DIR + '/langue', LANGUE)
         put(JOB, {'genre': genre, 'uuid': p['uuid'], 'plan': plan, 'coupable': k})
         put(HOOK, '#!/bin/bash\n# %s\n[ "$1" = start ] && python3 "%s/partitions.py" boot >/tmp/partitions-boot.log 2>&1\nexit 0\n' % (MARK, DIR))
 
@@ -620,7 +648,7 @@ def agrandir(t, j, noter):
 def programmer_agrandir(p, plan):
     if os.path.exists(HOOK): raise OSError('un script de démarrage est déjà installé (preshare.sh)')
     with BootRW():
-        with open(os.path.abspath(__file__), encoding='utf-8') as f: put(DIR + '/partitions.py', f.read())
+        with open(os.path.abspath(__file__), encoding='utf-8') as f: put(DIR + '/partitions.py', f.read()); put(DIR + '/langue', LANGUE)
         with open(AVANCE, 'wb') as f: f.write(bytes(8192)); f.flush(); os.fsync(f.fileno())
         avance_ecrire({**plan, 'phase': 'pret', 'uuid': p['uuid']}); put(JOB, {'genre': 'agrandir', 'uuid': p['uuid']})
         put(HOOK, '#!/bin/bash\n# %s\n[ "$1" = start ] && python3 "%s/partitions.py" boot >/tmp/partitions-boot.log 2>&1\nexit 0\n' % (MARK, DIR))
@@ -656,7 +684,7 @@ def boot_agrandir():
             except Exception as e:
                 if j['phase'] == 'pret': t.fin('echec', 'Rien n\'a été déplacé : %s' % e)
                 else: R['grave'] = str(e); t.note('ARRÊT : %s' % e)
-        t.note('== PARTITIONS 1.5 (Modif 101) : agrandir : %s : %s ==' % (j['phase'], quand(time.time())))
+        t.note('== PARTITIONS 1.6 (Modif 102) : agrandir : %s : %s ==' % (j['phase'], quand(time.time())))
         t.fil = threading.Thread(target=run, daemon=True); t.fil.start()
         while t.fil.is_alive(): fb.montrer(lambda c: c.travail(t, True)); t.fil.join(0.4)
         suite, grave = R.get('suite'), R.get('grave', '')

@@ -1,14 +1,42 @@
 #!/bin/bash
-# Test et config manettes pour Batocera 1.2 (Modif 101) - essaie manettes et panels d'arcade, et regle leurs boutons
+# Test et config manettes pour Batocera 1.3 (Modif 102) - essaie manettes et panels d'arcade, et regle leurs boutons
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"; L="${T_RACINE:-/userdata}/system/logs"; mkdir -p "$L"
 N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0"); T=$(mktemp /tmp/test-manette.XXXXXX) || exit 1; tail -n "+$N" "$0" > "$T"
-python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || { rm -f "$T"; curl -s -m 5 --data-raw "Test et config manettes demande Batocera 29 ou plus recent." http://localhost:1234/messagebox; exit 1; }
+python3 -c 'import pygame,sys; sys.exit(pygame.version.vernum[0]<2)' >/dev/null 2>&1 || { rm -f "$T"; curl -s -m 5 --data-raw "Test et config manettes demande Batocera 29 ou plus recent / Batocera 29 or later is needed." http://localhost:1234/messagebox; exit 1; }
 python3 "$T" > "$L/test-config-manettes.log" 2>&1; rm -f "$T"
 exit 0
 #__PYTHON__
-# Test et config manettes pour Batocera 1.2 (Modif 101) : essaie les manettes et les panels d'arcade, et range leurs boutons dans Batocera
+# Test et config manettes pour Batocera 1.3 (Modif 102) : essaie les manettes et les panels d'arcade, et range leurs boutons dans Batocera
 # Le test ne change rien. La configuration n'ecrit que la fiche de la manette choisie, et « Remettre comme avant » l'annule.
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-oy?&5j#Kl75v$1C5pes%#0u9C#7BTe76F{@jwh7T`;=m?X<xtm0Hwb&FUm;OjiX-WGG1aeE(NvDlmWCi5iweG!>iRcyAUUBQ4^nUVhyUwjdn{jW!-Rn?WQIhr1w+bVbE(d6jDwROjmGn-%H`}?kFTM^+e6r9&pTU4F43cuNIcjLUbTPc6vY>i#oqC&+Fwk+mRdQmiM_OYr9Ur5=iu07ko=?Z*)bRNH7*A;%huJQ9l<y%|o9K&xNtQb^WxFS_O+1>bI-G{2Ld(&MtGU}U+<J8`}W?fVw_H9uWeuc8PO+71jzpfn$<+ocW$=wYKpVSrSd)hR+-&!eo*Vdbjo2NqQkcHCS?q*{f+ZM8>XRgJDEluO>e7jfu&tLw&FTtY8(JNb_(1rbOYFXLj=y+~?*O=ouD)75r@F$AB7JC+ZDfVe<rdV$<<W*;;D)FImpEfRU9Xi8|r*{fB2ZfvAj>SI1wuQb%)y=3{R*^kem}fO7E5FX9?3+~fO)Q(6SGBJ6Rrvlce1FI9_jT8rD{E$j<3^vBrCHYXJl5oOzEagJ@=K%YAQki7O{)6<ZBDf>otYQ@FP$^aw`Nm9$1=8GN%^HIyjgT*nNgjay7+|U<*L?(|IW~PU72}jW)`Q=nWs29*a*a~)FMV==oFo_j*`2-<}15_U=wZe$^DI;OaCyI(5`LkwV8D-o7WAycg@szSK@#~<f2%v+M$Hcr<jab_2*~&nQ4Cc<nEkPn#^l^RV;1mpta|#rd}7_T9841npsm{d(rsaU(4Oi+EuM8{fpMElg^vp|H~Lr63lG(kFGC);hN)b9zti;B9i18By(3>L7flC66v~4*Kn;>-CeoT5a0?mQ&?h!MZs)MS^IWs+Gb0$71UF+eNmc)g@$#Nd3$dD^a!fia$iels@p3z)rtF5cx>$kyT8HKn%uR<ZU7IiD5-j<=;S^+VRz8J%DK72#<$SO{mnA-+CidjjdW@jIRAEqMss&n<c>=FZE4$$y%g;(2rJ!{g<WRmmBTd8Y+L89v1a!l=4VWX<Hr`)R=Zx*T{X|lhs_*INiDL$(jUT#O<Bwu7nXE*?a{7ot%6JR?B$F&wrHF)eq(k1?{_!Q23Sh7bfObb+yi}2V7i?zP~>^KUF*D_;FJ2gDr-CEsU6zFiEdbHFEM%VuCTOn*aMIa`!GMTdA|GAbDy|Bt8SK=A9goQu_&B*L8AnCXX;_OX~6Y-)r+3591v&Ay@|rWs;FB6F1><S)eRuTZ!PpPIJVu*fe{V<D<NNExAX+Ep-ts=SI*@SXQ>}I|J-zpt>$~Da8A!;usOa^d`OBzy@FP4&?pBcS58kETN<Ttq)D1PUDu{A=b3U0Uqe^8h<aJ;fxX*$8a(F^3nxc}syPk_)+G={8=oospnIO{qX0Lw=oOW6UmTw7knGZSIkA3Ex^#>7ka)nweep&B?|^(>7CBYci_4MLNnFb)ad}Hprxho%Cn>0oEkX61s0<jmu2O|gG1bXfsWSDemFzv$aobW&M_Ti$#!=@b%uO8UcWyhYZ3Fy7IjW12ezgI#QYC<^$H$NYa?PQoK$qDz6i$v7w($4Mt^i;Z&}kfca4T)sR0d6;nX-A;c550U4jQ>Cu2R>B?=VN19c(eJHLen6qpd>`jmcGcjbTx{sG(S>6l8;A-@?%R3cg|M0PhfQ+@|)z7c6XUxG=yQ7A0Re>IHxsc*=c%nKkf<dA;6%0?B;XwP|d%JXAk1ItZo{`|jmg$#HC(Hjf7K2z10Q>&ljnJ0kYcmr>Ow0|}Ba<&BRZ+}C(1hn_wX>J!fO&-GR`3}szK-qQpi;7mAgq7PS9k7{AezU`zLP~UrZAIAzQZYYlw<!8x4&XP$?%=5avbX$QAv`{ND?}R?cY(qW40ve$e!KTpuU27WwzSKfXxFexxa-=h#nxF=HvLN9&eViIfuj}R#J|WE!t1PNK5PdAFA209&F5*eydzj=}p41(jDc!fkHQ{puY1W3735y8?O?b@245l|RX@WQ!39fcG#~uz^;{h|!U#wusqcC$@_0C)AaoZGb4kC?~ef%KU@3B|i2Ke9OFqB>Sl<32v7F_Nq+Lc0|q`WQGPOKP=#+3`5p$LNq?*4|Q!tEBNuvw7hmceD13|m6Tip<P1w%n4PCb1On(9~wo{CuT4Hkf=@!Kp8o5_72sT8B1$1R$;^@7s{C7ZSQXC5;oD@rEW5&>B<jC}efb@O_O`iv{=))shEng9?x#0C@zcsE<K#f;fV67Y0OChD`$uMT1Vsi^^6g)FOb{?ibqQ6-Ztgz|_%c8n?y%5dtG$k6b$)kdG(AK`($2q5&PgCnl+wG53!BSB#SD>#0^njSE$<oWRiU;k@1!yI*t127M{$6pY}j-X{7$z}!2P&WFK<lnrHrFE#f*QuZZ1R}%d=6xG<n+&iP(IL48}p`<u-bMHrrzK0J_az9e;<%5X{Zov$(pXK!U!3SK7#gf~&2x8HFynHw@%iZ752eqv4?V(yJjSTw8Amw5t*>{Ly_3pjs`9ThFaexDyALalrZ*zcmeP2+K-Z2h(ovIHXOAhyFBpWvB-C*QV$Nd~e{U*uL<_}~;zX8$_B{IgU1o+px-;gd~=$(*U#isC3tqay>Ap>Pe$bNo8V?(s1sy`8Y#HWmxnYZGJ*u4}?h)qjy7S}fsxCY2-tb*nU1C+JG=K>XMGJK+^O+C}CB><QZ%~l|?NgRq~{AIDp1mVAISi%3hI?^=P&)C^bgJ~f`G{65ROxyhaKcw&s>HU3d6Gp%pH4aWgQX-O5GM#sG2?&1zc>HuEEf~35EDCuL3M)n;mlym?L?sP!QT>c7h+rjILvR>GVR^`X(e2h(qU7&+DjG&Cie&_9KL+%cLiE#cNuop-0C9%IC`O1!WRr{_LNbJFD;%tpiUWAxL%6!nii54G9apxJ*y|%VHgIp85}2eF3b8fUuF*K=M3H(eP9rrAc~FWMg4zsj*Pv*=fCJMhne-`1qeYRg3P#|VR$S~TFalMg9>UFd_2DInFY`V(IntAez;7=;lZj{t|NQ0OM~-blN1JPOiD-_8OwGA&n7FMnb70pp_1Jxw!jHtm@PUvY5%Y1VLKL~BVxaCpToY;@3}%6<hr_ddIH;41VwZzK%7%##4*XAaR|o5<pxIzmI;OC!pjZ+cU{8{Q(d49H0;1YUgzq)Su)#z~SKdk|o^F)FTAT<5*^^`kAo=uDi=!FOS)A^qrw0kuJ@r|=J*<aFRdDSDEIm>$!LB&#=x)(I0KZp756z*PJUp>$a~*&NT8Jd}GD}>1Fbi4xB$8iDM4@p)YuBA5<RbPbAIk<LelU}9ADm9?ghXDqo^gg1zLtrBud(vR?HR{gxJ?+wY~Mz}fMm0oA8B$s=gFS}jpTPa2jr6n>U26*r-2qu%)YWljntY!1i>7h_9)6L1%0=o!e_V7a}tgtGSWg)4_8Q=SWUwu-Rw_szs*+mvFX-KqNRglKM|Z5GOsMPL>D%}HoBaa@5$QNds;a>JLx+D7_nQjNV*FXb6vD6F?sx-WZms6a~5z|sPpZUd9UcZe>|zh@RU?`d{lC=vqUJ=4EeM$NC_}#d;K9XxdXB*M${mC25im?;n&3`*v6`E+PrHekSZh`PUwm4E2G~8Rc}#H7n7J>#4ft3ldk#kv+F*I19u3bQy14OKy-Aek|?F!O=MrSIVZ6MzmSbXcFmSnqPY$Z7ncP{@v`g80Pfjf1n-Rl_g~wl(b=-Awj)GPNr?6*n0!%&DU-~&3K@9j09t{K%)F4iZ&_ew3nc7h|8Vuv%A7L8RB0Mc#=kC@B*4iK7OxqUAcZGmDoECKNjfXZOd2Wjy|t08r+-w8#YFE4xkmBU0q0~coVG%sZ{=7M9mo#5ZIC8(n4qJm0wzkh&J;Rl1rhNDo{=@vpQK4v*lKA5pXk&=CC;)lbOKq-U5B03pgRn;B<_~<e6^LiOqFOzWiD5rrFuol=}J7kp_;0NmXb>cJ+<AZWX)44*5oD}4|Ym;9j+gBaGr<uA?B%PcpdFP)Al5HKwNYKWW977ISgo(SKg*nga_kE{*@LZ#kTvEp>?G?E~UxnIJS919v4m2$LymJW+v!LoCGp+sVq#Xr$Mf2+!FD4!!*}kLgAg|eaRqYa4UNI|J`-niub<!PD?Q*$MzLEi{$<V=m3%!SV*gcBww2+=?;r&lQ6p&o_wu?OpTrY+<6_AaS9{Eud!;scWuUd!wow{DsprSHlCL1#$JMkr}a{%hm+XbS7G5L!xftO!R7(=Y(gcMoIW5#Kw;)?_bfmscoMz)n_0<wle%bJRP0B6J`XPLbYjl#q#hDmHJT?9y-jh=%!7<iLcCL*;653^?nW3MV;>^6BBK&0g01h0$lxy=(5#8qU7w#^&uKFAEtU(zHxk}NZk0kgjj*bi)RC4EG+{1RPU&NvP*`mA9*KL*x-kP`?)4cp<{wO=K!D5jAYBeb>)PNL)S~q^hfG$9zBvsoab}mp%(@cAHk>OPBq|?);@AuL;$4T69Ffwc00qY(>BMB9n2oaXK6wUeqAGPFcS5@LfU-ff;T^q;lU;ay@I(h!!>4Im(`E0Aya>DpA?sn{AYtsAPIbLJ;9{rouq9!~mU0qy>HH|{3IcgQ%3!rz+H*vIfj<3ofUGb$e$((6+I^RsrXVT6(f-K$4S&044OI`M{?B&JETeS69cETBd`S!ma=}PqfmbIOkoP9MVkC0}m5`jWuGDwoUR5toHn#IFUZ#>Om}|M`%S(yx>7}UPUf6;7M0#MTc4)}gKK(gL$00rQ7@hvhkTwxQwC=G)2l4i1pZyJXGrb5>6UE`scgq8dL_O=>e;XhGAdgT2Lp5}{IgWRZRI?;c`m_o2A0!O-p4V#}<FgK)=Bq3vE@9fRh%K!*^p31EFtR1zbB)u>C13OY6XSVF^n1y=AhqM<Sx%h%{uoTRM&`=t<G|#B(tX+WA%8vZFQ^;4DTHt1B^5{yFP|BV2JJ3SKpVSKZm$`T%J0BP`*&Eh2OaGD$nH2Kch!QRDAMi?L<c}GZPd5ZNl(njJ~1~jKc*Zg1Lz?n0JLxlI3(`tn@W;i*i|A@uiC(0Nsoo&7B|ijLf9<{Qo`MjQ3RP)y*zGOs00XpS~;IJh#HaJ5M!C8SE5Y-e2#(T!h>e+JH2|Jm9>Q4{RTMUreWVjBXD}gg)N2Y)RMuAG-%CB#;osLhN6aBrgE;N7a0cO9(Plj<lKbk1AhdC`QWwO5DoMG<=m;*bJ+RVQr=0?KvV9Ig$Rcn?cr`#NP_?lj=5ovj#D{YUgjuOz^IEw(e~lfJVs2{^&b&PzanEzg%R|Sp9SGDViR?@T*)RvA6DEV>bOmc1?>y$i^H*}0aP;2DQGP1x<OuJuZ=GV8alm@wiva&{gi6>3M#n2xSb}2K7Z&1O^Ai)7lI><H%cS;<8{$?ka&z~Qxk3_1M!)Lj4uffdF3Y|k7?pIJ<)tlq9Sdlc-j^j37g~?m;YpKd3?!vCu0ri*$!4aCg`WKQCAX=GKX{`51#It&tcXZI&aL`h`68XrpH-JzW4T&;ePNsr2BLqZcaUlIv&6VOqO2j8ppv-=Jn%oEIN!?Bs(Q3Fa(k^j1bf?b>2zHYQ&vXauLY5fZE0W@HTYL_K&`i7h^GcEqq|oh?xt0lHmCKiT~c$VGUC*NL+|?N|cetv;*lc=n6I<Jt&oo%0k|sN`T$xx`<;v(T!KY;eF>k8@&7MeJo&U&_wQjvoXko98>@rC&o|0eJt5nVewNX^K)Je`4fO+2OiQpj4Ywk@H$k+mMebr1l!QMG?}Ru=zhRMl9-ed&Vh6dJOyXV@Lpb?ggj2Vf~Al?L+Nv<lxNfMW`QC<_wN?cE7`Pt!)=rOiBCaAjZ}y$eA-W!nTr{TZ`#lAV`9h3wQ>=IoRMv3qP!s+L%>9K!i9)K1T*p5mGAQn!N6kReLN33n6e4eK3~C2KGvs-;|PF&0u<A0pAr3MmU$Ci0}PnhAzGE0AxqVFi??_wWP>^-?wR^LK%;OO(No=NVlN|_s%pc?RB39Yrl%52n#bnZ7eteL7kIBU=6h_O?*)5<n>n?R5Hd8bl;m*I^g!oP?yTRBnTG+YB$33R4s`|VxZTrRnP+(9hS})LHi3nh%oyd-2U*&9|A9jeFAn0Jjl45B_9F|p(pQ3fMKUykoR9ugDIgwi5(BQ1gNZ7(l5z{_3@%2m59K9l-HJ2RYy{I8nc5U#RbJy#v17**$gaS|+m2eSM@2V0s~deJh}UH4W$rZGQu2DE^BtaG3NPEI^jW$C(nmFV@uQDw;&T$I7~DBZ<<kmD21#tcMreN*8{<GRYu|$(?@EMw@D5f6l&iTxI_>Vx25(lfgIup2KVQjux}qtTL|XKiK0{sVVMfr%eD^ublX2?z!yx55sM@Q!2y8(T4S4HIA1|2&<V4+CuSnZ^={UTkP2#f@uQ`+W6h&U4h$~GwLDoxwWcd<#x_xW@C!>Mkfa}SmB4x6}m{o;C;&53<CU~Ijo`jCxleR=C<zk$WE@|Z;eWvMfPD{P#FsKT^U=JvV=z?U%CA}$6i@4NLuqF7h8EH(G0AqMpvv<KRxdk8Sj>HZzB^BK4Ag&1J*z1+QmB#`xSn#r&s4TI1Hhc++%z(0yXs9umxF$;8PHjmf4q9*>nEMz#26L@7TDD<=J+AB_M}Kva2EvX8yoj(8wJs2I<*N^j{P{z?{fmmI{98q+N)Vfd`#zp{yf};xH_yVYV0^3jx?2N&YjNjj6t0*@kJqpqj;gN$ioD1UJY!1_`*mcq3J(~5h||S6UDexg2Xdi8-c`439J?rLNcXUJgELLkKZdE<(C%gR+HCI@XWEnd*wPOU^Z#&)UwC-oT8-%Q7ya`zwM!NRQ<SuZKJyOm#nTh<y~j$U2TJ1yQsYNa;%v6z9aDG))fdS7mHty7D)-;v$#P$i2Jef)+o(aK_>8PCiZ9c`pWlROgfE#x_^lHNA7S+Hm4*)AVcaMi2Mymk;=lbbiAPsf')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
 import copy, glob, json, math, os, re, subprocess, time
 import xml.etree.ElementTree as ET
 VERSION = '1.0'; E = os.environ.get
@@ -441,7 +469,7 @@ class Pad:
         if s.noms:
             m = [n for n in s.noms if n not in s.vus]; L.append((0 if m else 1, 'Boutons', '%d sur %d' % (len(s.noms) - len(m), len(s.noms)) + (', reste : ' + NOMS[m[0]] if m and len(m) <= 6 else '')))
         else: L.append((0, 'Boutons', '%d essayé%s. Manette pas encore réglée dans Batocera' % (len(s.bruts), 's' * (len(s.bruts) > 1))))
-        for n, (k, _, _) in s.sticks.items(): e, t = k.avis(); L.append((e, 'Stick ' + n, t))
+        for n, (k, _, _) in s.sticks.items(): e, t = k.avis(); L.append((e, mot('Stick ' + n), t))
         if s.rebonds: i, n = max(s.rebonds.items(), key=lambda x: x[1]); L.append((2 if n < 3 else 3, 'Double appui', '%s : %d fois tout seul' % (s.nom_bouton(i), n)))
         if s.coinces: L.append((3, 'Bouton coincé', s.nom_bouton(min(s.coinces))))
         if s.coupures: L.append((2 if s.coupures < 2 else 3, 'Coupures', '%d fois : câble, pile ou distance' % s.coupures))
@@ -462,9 +490,9 @@ net = lambda g: g[:4] + '0000' + g[8:]
 
 def etapes(genre, nb):
     """[(nom Batocera, consigne)]"""
-    d = 'Levier' if genre == 'borne' else 'Croix'; L = [(n, '%s : %s' % (d, t)) for n, t in (('up', 'haut'), ('down', 'bas'), ('left', 'gauche'), ('right', 'droite'))]
+    d = 'Levier' if genre == 'borne' else 'Croix'; L = [(n, mot('%s : %s' % (d, t))) for n, t in (('up', 'haut'), ('down', 'bas'), ('left', 'gauche'), ('right', 'droite'))]
     if genre == 'borne':
-        for r, t in zip(RANGEES[nb], ('haut', 'bas')): L += [(n, 'Rangée du %s, bouton %d  (%s)' % (t, i + 1, COURTS[n])) for i, n in enumerate(r)]
+        for r, t in zip(RANGEES[nb], ('haut', 'bas')): L += [(n, 'Rangée du %s, bouton %d  (%s)' % (mot(t + ' ').strip(), i + 1, COURTS[n])) for i, n in enumerate(r)]
         L += [('select', 'Select  (ou Pièce)')]
     else:
         L += [('b', 'Bouton du bas  (B)'), ('a', 'Bouton de droite  (A)'), ('y', 'Bouton de gauche  (Y)'), ('x', 'Bouton du haut  (X)'), ('pageup', 'L1, en haut à gauche'), ('pagedown', 'R1, en haut à droite'), ('l2', 'L2, gâchette gauche'), ('r2', 'R2, gâchette droite'),
@@ -856,7 +884,7 @@ class App:
 
     def des_choix(s):
         c = s.c; x, L = c.m, c.w - 2 * c.m; con = s.ecran == 'conception'; y = c.px(104); M = s.lignes(); sel = min(s.sel or 0, len(M) - 1)
-        c.cadre({'conception': 'Conception du panel', 'config': 'Configurer les boutons'}.get(s.ecran, 'Test et config manettes'), 'Haut / Bas : choisir     ' + ('Gauche / Droite : régler     ' if any(m[4] for m in M) else '') + 'Bouton du bas ou Entrée : valider     Bouton de droite ou Échap : ' + ('quitter' if s.ecran == 'choix' else 'retour'))
+        c.cadre({'conception': 'Conception du panel', 'config': 'Configurer les boutons'}.get(s.ecran, 'Test et config manettes'), 'Haut / Bas : choisir     ' + ('Gauche / Droite : régler     ' if any(m[4] for m in M) else '') + 'Bouton du bas ou Entrée : valider     Bouton de droite ou Échap : ' + (mot('quitter ') if s.ecran == 'choix' else mot('retour ')).strip())
         for i, (_, t, d, v, reg) in enumerate(M):
             h = c.px(92 if d else 58); on = i == sel; c.boite(x, y, L, h, CARTE2 if on else CARTE, ROSE if on else None); m = y + (c.px(14) if d else (h - c.police(24).get_linesize()) // 2); c.txt(t, x + c.px(26), m, 24)
             if d: c.txt(d, x + c.px(26), y + c.px(54), 18, GRIS, large=L - c.px(52))
@@ -1021,7 +1049,7 @@ class App:
             else: s.rond(X + c.px(29), z + c.px(13), c.px(6), COUL[e] if e else None, COUL[e])
             c.txt(t, X + c.px(52), z, 19); c.txt(d, X + c.px(52), z + c.px(22), 16, COUL[e], large=l - c.px(66)); z += c.px(46)
         if r > c.px(24):
-            for i, (n, q) in enumerate(S): s.cercle(q[0], X + l * (2 * i + 1) // (2 * len(S)), z + c.px(6) + r, r, 'Stick ' + n)
+            for i, (n, q) in enumerate(S): s.cercle(q[0], X + l * (2 * i + 1) // (2 * len(S)), z + c.px(6) + r, r, mot('Stick ' + n))
         # numeros bruts : utiles aux sticks d'arcade et aux manettes inconnues
         y = bas + c.px(14); n = min(p.nb, 32); a = min(c.px(36), (L - c.px(130)) // max(1, n) - c.px(4)); ou = c.txt('Numéros', x, y + (a - c.police(16).get_linesize()) // 2, 16, GRIS).right + c.px(16)
         for i in range(n):
