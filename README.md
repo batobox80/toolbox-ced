@@ -6,6 +6,14 @@ Onze outils pour Batocera, à installer au choix, à la manette. Gratuits, non o
 
 ![La Toolbox](images/toolbox.png)
 
+## Sur une vraie borne d'arcade (Batocera + iPixel DMD)
+
+| ![Le nom de la console](images/borne/borne-game-boy.jpg) | ![Chaque console a son logo](images/borne/borne-nintendo-ds.jpg) | ![La vidéo du jeu, dès la liste](images/borne/borne-jeu-video-menu.jpg) | ![Le logo du jeu choisi](images/borne/borne-jeu-logo-menu.jpg) |
+|---|---|---|---|
+| Le nom de la console | Chaque console a son logo | La vidéo du jeu, dès la liste | Le logo du jeu choisi |
+| ![En jeu : la vidéo](images/borne/borne-jeu-video.jpg) | ![En jeu : le logo](images/borne/borne-jeu-logo.jpg) | ![RADIOS 80 : le titre défile](images/borne/borne-radios-80.jpg) | ![Jukebox](images/borne/borne-jukebox.jpg) |
+| En jeu : la vidéo | En jeu : le logo | RADIOS 80 : le titre défile | Jukebox |
+
 ## Installer
 
 Dans Batocera, ouvre F1, Applications, Xterm (ou connecte-toi en SSH depuis un PC), et colle cette ligne :

@@ -8,6 +8,14 @@ Menus are in English or French. The language follows your Batocera; the **FR / E
 
 ![The Toolbox](images/toolbox.png)
 
+## On a real arcade cabinet (Batocera + iPixel DMD)
+
+| ![The system’s name](images/borne/borne-game-boy.jpg) | ![Each system has its logo](images/borne/borne-nintendo-ds.jpg) | ![The game’s video, right from the list](images/borne/borne-jeu-video-menu.jpg) | ![The chosen game’s logo](images/borne/borne-jeu-logo-menu.jpg) |
+|---|---|---|---|
+| The system’s name | Each system has its logo | The game’s video, right from the list | The chosen game’s logo |
+| ![In game: the video](images/borne/borne-jeu-video.jpg) | ![In game: the logo](images/borne/borne-jeu-logo.jpg) | ![RADIOS 80: the title scrolls](images/borne/borne-radios-80.jpg) | ![Jukebox](images/borne/borne-jukebox.jpg) |
+| In game: the video | In game: the logo | RADIOS 80: the title scrolls | Jukebox |
+
 ## Install
 
 In Batocera, open F1, Applications, Xterm (or connect over SSH from a PC), and paste this line:
