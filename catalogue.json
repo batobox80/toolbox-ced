@@ -2,9 +2,10 @@
   "toolbox": {
     "id": "toolbox",
     "nom": "Toolbox LE CED",
-    "version": "3.0",
+    "version": "3.1",
     "notes": [
-      "Nouvelle présentation : coucher de soleil, icônes en pixels et effet de cassette VHS, réglable ou coupé.",
+      "Nouveau : toute la Toolbox et ses outils en français ou en anglais, avec le bouton FR / EN en haut à droite (bouton de gauche de la manette).",
+      "Présentation : coucher de soleil, icônes en pixels et effet de cassette VHS, réglable ou coupé.",
       "Gauche et droite : choisir un outil. Haut : ses boutons. « Tout installer » est au bout de la liste.",
       "Le statut de chaque outil se lit sous son icône."
     ],
@@ -15,16 +16,29 @@
     "texte": "Une nouvelle version de la Toolbox est disponible.",
     "infos": "Conseillé",
     "suite": "",
-    "taille": 67690,
-    "empreinte": "4bd383f872198f07bdfc90cb15fc8b44a0277aaf101272f010038c630285f1a0",
-    "compteur": "3.0/Toolbox-LE-CED.sh",
-    "compteur_empreinte": "4bd383f872198f07bdfc90cb15fc8b44a0277aaf101272f010038c630285f1a0"
+    "taille": 74547,
+    "empreinte": "4d6a2e57942e718113555685161e7d6a67bdfedce453a685e20516ef6775570a",
+    "compteur": "3.2/Toolbox-LE-CED.sh",
+    "compteur_empreinte": "4d6a2e57942e718113555685161e7d6a67bdfedce453a685e20516ef6775570a",
+    "en": {
+      "nom": "Toolbox LE CED",
+      "court": "New version",
+      "texte": "A new version of the Toolbox is available.",
+      "infos": "Recommended",
+      "suite": "",
+      "notes": [
+        "New: the whole Toolbox and its tools in French or English, with the FR / EN button at the top right (left button on the controller).",
+        "Look: sunset, pixel icons and a VHS tape effect you can adjust or turn off.",
+        "Left and right: choose a tool. Up: its buttons. \"Install all\" is at the end of the list.",
+        "Each tool’s status is shown under its icon."
+      ]
+    }
   },
   "outils": [
     {
       "id": "ipixel-dmd",
       "nom": "iPixel DMD",
-      "version": "2.8",
+      "version": "2.9",
       "fichier": "iPixel DMD.sh",
       "image": "images/ipixel-dmd.png",
       "cadrage": 0,
@@ -35,6 +49,7 @@
       "auto": true,
       "mini": 38,
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Nouveau : réglages en mode simple, avec un écran « Réglages avancés » pour le reste.",
         "18 couleurs pour les noms et les titres de radio, unies ou en dégradé.",
@@ -52,26 +67,53 @@
         "Mode nuit : le panneau baisse sa lumière le soir.",
         "Mise à jour possible même si le panneau est éteint."
       ],
-      "taille": 506082,
-      "empreinte": "802f0f2d4747b3d720f5e9504451454ff1c21bca1faec8eb8890ef5e856712b9",
-      "compteur": "3.1/iPixel-DMD.sh",
-      "compteur_empreinte": "802f0f2d4747b3d720f5e9504451454ff1c21bca1faec8eb8890ef5e856712b9"
+      "taille": 506139,
+      "empreinte": "5c17ed017a62c8af9c0cd20ba4ba658ab6858ee08af816f10061f3da9b70dc3d",
+      "compteur": "3.2/iPixel-DMD.sh",
+      "compteur_empreinte": "5c17ed017a62c8af9c0cd20ba4ba658ab6858ee08af816f10061f3da9b70dc3d",
+      "en": {
+        "nom": "iPixel DMD",
+        "court": "LED panel as a DMD display",
+        "texte": "The game’s name, video and logo on an iPixel LED panel, with an optional sound visualizer and screen copy.",
+        "infos": "494 KB  ·  Bluetooth required",
+        "suite": "Open it to choose your panel.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Settings in simple mode, with an \"Advanced settings\" screen for the rest.",
+          "18 colours for names and radio titles, plain or gradient.",
+          "Every setting can be seen live on the panel before you keep it.",
+          "In game: the video and logo, without the name. This is the new \"Recommended\" profile; the scrolling name and sound visualizer are still available.",
+          "Screensaver: new clock in big pixels, with 17 colours or gradients.",
+          "Accented letters no longer show as squares with the smooth font.",
+          "New \"Recommended\" profile, set by default on first install.",
+          "RADIOS 80 artist names also show on Batocera 41.",
+          "Visual Pinball scores live on the panel, with their own setting.",
+          "Animation preparation stops when less than 1 GB is free.",
+          "Ready-made profiles: Simple, Arcade or Full.",
+          "Settings sorted by topic.",
+          "Game name in gradient colours while playing.",
+          "Night mode: the panel dims in the evening.",
+          "Can be updated even when the panel is off."
+        ]
+      }
     },
     {
       "id": "radios-80",
       "nom": "RADIOS 80",
-      "version": "1.8",
+      "version": "1.9",
       "fichier": "RADIOS 80.sh",
       "image": "images/radios-80.png",
       "cadrage": 0.6,
       "court": "41 radios au choix, en console",
       "texte": "Coche tes radios : années 80, synthwave, WSQK de Stranger Things par des fans, et GTA par shrikar (gtamusic.fun).",
-      "infos": "746 Ko  ·  Internet, puis Chromium à télécharger",
+      "infos": "753 Ko  ·  Internet, puis Chromium à télécharger",
       "suite": "Les radios conseillées sont dans la console RADIOS 80. Ouvre-le pour en changer.",
       "pc64": true,
       "direct": true,
       "attente": "Installation, plusieurs minutes…",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Volume à la manette corrigé : monter le son ne le coupe plus.",
         "Le téléchargement du navigateur montre son avancement, et reprend après une coupure.",
@@ -83,23 +125,45 @@
         "« Dernière radio écoutée » en tête de liste.",
         "Un rappel si tu quittes sans appliquer tes choix."
       ],
-      "taille": 764385,
-      "empreinte": "fda232d1c8faf5082eacf7633aa155a4e1823d10e390541364fb7b4197eadcbb",
-      "compteur": "3.1/RADIOS-80.sh",
-      "compteur_empreinte": "fda232d1c8faf5082eacf7633aa155a4e1823d10e390541364fb7b4197eadcbb"
+      "taille": 770793,
+      "empreinte": "7272f2d6ad8cd740721439e546c587f1e298f0ab4341857e068aae9e4a4a2c5b",
+      "compteur": "3.2/RADIOS-80.sh",
+      "compteur_empreinte": "7272f2d6ad8cd740721439e546c587f1e298f0ab4341857e068aae9e4a4a2c5b",
+      "en": {
+        "nom": "RADIOS 80",
+        "court": "A choice of 41 stations, in their own system",
+        "texte": "Tick your stations: 80s, synthwave, WSQK from Stranger Things by fans, and GTA by shrikar (gtamusic.fun).",
+        "infos": "753 KB  ·  Internet, then Chromium to download",
+        "suite": "The recommended stations are in the RADIOS 80 system. Open it to change them.",
+        "attente": "Installing, this takes several minutes…",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Controller volume fixed: turning the sound up no longer mutes it.",
+          "The browser download shows its progress, and resumes after a disconnection.",
+          "The volume also shows on Batocera 41.",
+          "The system appears as soon as you quit the tool.",
+          "Installation fixed when Flathub is present twice.",
+          "Listen to a preview before ticking a station.",
+          "Volume with L2 and R2.",
+          "\"Last station played\" at the top of the list.",
+          "A reminder if you quit without applying your choices."
+        ]
+      }
     },
     {
       "id": "partitions",
       "nom": "Partitions",
-      "version": "1.5",
+      "version": "1.6",
       "fichier": "Partitions.sh",
       "image": "images/partitions.png",
       "cadrage": 0,
       "court": "Contrôle, réparation, agrandissement",
       "texte": "Vérifie la partition des jeux, la répare si besoin, et récupère la place inutilisée du disque pour tes jeux.",
-      "infos": "90 Ko  ·  Copie tes parties ailleurs avant de réparer ou d'agrandir",
+      "infos": "99 Ko  ·  Copie tes parties ailleurs avant de réparer ou d'agrandir",
       "suite": "L'analyse ne modifie rien.",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Nouveau : agrandir l'espace des jeux avec la place inutilisée du disque.",
         "L'agrandissement aboutit aussi quand une vieille fiche interne du disque est abîmée.",
@@ -108,23 +172,41 @@
         "Les anciennes erreurs déjà réglées ne bloquent plus la réparation.",
         "Réparation plus sûre en cas d'arrêt imprévu."
       ],
-      "taille": 92298,
-      "empreinte": "e5fc718d4c5ebcd764147645e031bb6d23d633a28fbd7569344178daf3b336d2",
-      "compteur": "3.1/Partitions.sh",
-      "compteur_empreinte": "e5fc718d4c5ebcd764147645e031bb6d23d633a28fbd7569344178daf3b336d2"
+      "taille": 101863,
+      "empreinte": "38ee2d3b4fffac072064e100bfc1e0dbc697d9f6104c2c99a9bec2bec12d400a",
+      "compteur": "3.2/Partitions.sh",
+      "compteur_empreinte": "38ee2d3b4fffac072064e100bfc1e0dbc697d9f6104c2c99a9bec2bec12d400a",
+      "en": {
+        "nom": "Partitions",
+        "court": "Check, repair, enlarge",
+        "texte": "Checks the games partition, repairs it if needed, and recovers unused disk space for your games.",
+        "infos": "99 KB  ·  Copy your saves elsewhere before repairing or enlarging",
+        "suite": "The scan changes nothing.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Enlarge the games space with the disk’s unused room.",
+          "Enlarging also succeeds when an old internal disk record is damaged.",
+          "If it had stopped just before the end, it resumes without moving the games again.",
+          "A clear verdict as soon as it opens: all good, to check or to repair.",
+          "Old errors already fixed no longer block the repair.",
+          "Safer repair in case of an unexpected stop."
+        ]
+      }
     },
     {
       "id": "collection",
       "nom": "Collection",
-      "version": "2.0",
+      "version": "2.1",
       "fichier": "Collection.sh",
       "image": "images/collection.png",
       "cadrage": 0,
       "court": "Sauvegarde et regroupement des jeux",
       "texte": "Regroupe roms, médias et scraps de plusieurs Batocera sur un disque USB ou réseau.",
-      "infos": "117 Ko  ·  Disque USB ou réseau",
+      "infos": "127 Ko  ·  Disque USB ou réseau",
       "suite": "Ouvre-le pour choisir ton disque.",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Ménage la carte SD : presque plus d'écritures inutiles pendant une copie.",
         "Connexion au disque réseau réparée sur les Batocera anciennes et les Raspberry.",
@@ -133,25 +215,43 @@
         "Copie allégée pour les milliers de petites images.",
         "Plus de fausses erreurs quand le réseau coupe."
       ],
-      "taille": 119864,
-      "empreinte": "492e167aff84290e647cd105b04a79b119ee4b26850c032b6f61569041da1105",
-      "compteur": "3.1/Collection.sh",
-      "compteur_empreinte": "492e167aff84290e647cd105b04a79b119ee4b26850c032b6f61569041da1105"
+      "taille": 130002,
+      "empreinte": "d9715df40926474f7c024a074007025878f4738f2b561e8c10b2faf1f0222470",
+      "compteur": "3.2/Collection.sh",
+      "compteur_empreinte": "d9715df40926474f7c024a074007025878f4738f2b561e8c10b2faf1f0222470",
+      "en": {
+        "nom": "Collection",
+        "court": "Back up and bring games together",
+        "texte": "Brings together the ROMs, media and scrapes of several Batoceras on a USB or network drive.",
+        "infos": "127 KB  ·  USB or network drive",
+        "suite": "Open it to choose your disk.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Goes easy on the SD card: almost no needless writes during a copy.",
+          "Network drive connection fixed on older Batoceras and Raspberry Pi.",
+          "Finds duplicates and sets them aside without deleting anything.",
+          "A reminder if your last backup is more than 30 days old.",
+          "Lighter copying for thousands of small pictures.",
+          "No more false errors when the network drops."
+        ]
+      }
     },
     {
       "id": "image-iso",
       "nom": "Image ISO",
-      "version": "1.5",
+      "version": "1.6",
       "fichier": "Image ISO.sh",
       "image": "images/image-iso.png",
       "cadrage": 0,
       "court": "Ta Batocera sur une clef Ventoy",
       "texte": "Fabrique une image d'installation de ta Batocera : système, réglages, outils, thème et bios, sans les jeux.",
-      "infos": "4508 Ko  ·  Disque USB ou réseau, plus de 4 Go",
+      "infos": "4520 Ko  ·  Disque USB ou réseau, plus de 4 Go",
       "suite": "Ouvre-le pour choisir le disque et le contenu.",
       "pc64": true,
       "mini": 38,
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Le nom de l'image indique la place qu'elle prend une fois installée.",
         "Les jeux Steam et les caches des applications restent toujours en dehors de l'image.",
@@ -161,99 +261,164 @@
         "Adresse réseau automatique, mots de passe retirés par défaut.",
         "Contrôle toute l'image avant d'effacer un disque."
       ],
-      "taille": 4615985,
-      "empreinte": "9165901ee8437a79d8ca6a417f16ee902c5f9ce27f50c4c74034d0dbd41effa6",
+      "taille": 4628806,
+      "empreinte": "0f2f693626df668c073057c5ca6b34a7e6a7e15add1f40e2fc5b89d73b43cf50",
       "morceaux": 2,
-      "compteur": "3.1/Image-ISO.bin",
-      "compteur_empreinte": "5074e2c56a9e9bb5d6d31a03913625835db2de48a42806803cac877d59a1a830"
+      "compteur": "3.2/Image-ISO.bin",
+      "compteur_empreinte": "80283d7e7ef22ffac4cfe9f37faeed3be61510843500b6a72e22fa89f58f95d8",
+      "en": {
+        "nom": "ISO Image",
+        "court": "Your Batocera on a Ventoy stick",
+        "texte": "Builds an installation image of your Batocera: system, settings, tools, theme and BIOS, without the games.",
+        "infos": "4520 KB  ·  USB or network drive, over 4 GB",
+        "suite": "Open it to choose the disk and the content.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "The image’s name tells how much room it takes once installed.",
+          "Steam games and application caches always stay out of the image.",
+          "Fixed on Batocera 41: creation no longer stops with \"lzma module is not available\".",
+          "Without \"Keep my passwords\": settings copies, archives, access keys, playlists and the network drive address stay out too.",
+          "Boots in BIOS and UEFI.",
+          "Automatic network address, passwords removed by default.",
+          "Checks the whole image before erasing a disk."
+        ]
+      }
     },
     {
       "id": "depannage",
       "nom": "Dépannage",
-      "version": "1.1",
+      "version": "1.2",
       "fichier": "Depannage.sh",
       "image": "images/depannage.png",
       "cadrage": 0,
       "court": "Répare les jeux qui ne démarrent pas",
       "texte": "Trouve et répare ce qui bloque tes jeux : réglages abîmés, mauvais émulateur, noms de jeux d'arcade, tables Visual Pinball.",
-      "infos": "61 Ko  ·  Tout s'annule d'un bouton",
+      "infos": "66 Ko  ·  Tout s'annule d'un bouton",
       "suite": "Ouvre-le pour lancer la vérification.",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés."
       ],
-      "taille": 62185,
-      "empreinte": "55f7986229e4844b2b2f53ba91bda5d1de094b6ad5175867b86120b6b1a04011",
-      "compteur": "3.1/Depannage.sh",
-      "compteur_empreinte": "55f7986229e4844b2b2f53ba91bda5d1de094b6ad5175867b86120b6b1a04011"
+      "taille": 67387,
+      "empreinte": "1b639c4ce31f9305b02764d4eed65f5240190afdd4a8c0fb624296db2d7d22e3",
+      "compteur": "3.2/Depannage.sh",
+      "compteur_empreinte": "1b639c4ce31f9305b02764d4eed65f5240190afdd4a8c0fb624296db2d7d22e3",
+      "en": {
+        "nom": "Troubleshooting",
+        "court": "Repairs games that will not start",
+        "texte": "Finds and repairs what stops your games: damaged settings, wrong emulator, arcade game names, Visual Pinball tables.",
+        "infos": "66 KB  ·  One button undoes everything",
+        "suite": "Open it to start the check.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons."
+        ]
+      }
     },
     {
       "id": "jukebox",
       "nom": "Jukebox",
-      "version": "1.5",
+      "version": "1.6",
       "fichier": "Jukebox.sh",
       "image": "images/jukebox.png",
       "cadrage": 0.2,
       "court": "Les clips YouTube à la manette",
       "texte": "Un jukebox en plein écran : 17 styles de musique prêts à écouter, et tes playlists YouTube ajoutées avec ton téléphone.",
-      "infos": "1400 Ko  ·  Internet, puis Chromium à télécharger",
+      "infos": "1404 Ko  ·  Internet, puis Chromium à télécharger",
       "suite": "Sa console apparaît dans le menu quand tu quittes.",
       "pc64": true,
       "direct": true,
       "attente": "Installation, plusieurs minutes…",
       "mini": 38,
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Volume à la manette corrigé : monter le son ne le coupe plus.",
         "Fichier plus léger, sans rien changer à l'image.",
         "Le téléchargement du navigateur montre son avancement, et reprend après une coupure.",
         "La console apparaît tout de suite en quittant l'outil."
       ],
-      "taille": 1433897,
-      "empreinte": "a206571d8e6c3b9796dc0b74a233a22f68726af960b8e425108be5217b8f72ce",
-      "compteur": "3.1/Jukebox.sh",
-      "compteur_empreinte": "a206571d8e6c3b9796dc0b74a233a22f68726af960b8e425108be5217b8f72ce"
+      "taille": 1437536,
+      "empreinte": "77742b328f212aeaf6f504f1d327985df3e31647347d2735b461960297a3c204",
+      "compteur": "3.2/Jukebox.sh",
+      "compteur_empreinte": "77742b328f212aeaf6f504f1d327985df3e31647347d2735b461960297a3c204",
+      "en": {
+        "nom": "Jukebox",
+        "court": "YouTube music videos with your controller",
+        "texte": "A full-screen jukebox: 17 music styles ready to play, plus your YouTube playlists added from your phone.",
+        "infos": "1404 KB  ·  Internet, then Chromium to download",
+        "suite": "Its system appears in the menu when you quit.",
+        "attente": "Installing, this takes several minutes…",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Controller volume fixed: turning the sound up no longer mutes it.",
+          "Smaller file, with no change to the picture.",
+          "The browser download shows its progress, and resumes after a disconnection.",
+          "The system appears as soon as you quit the tool."
+        ]
+      }
     },
     {
       "id": "neon-room",
       "nom": "Neon Room",
-      "version": "1.5",
+      "version": "1.6",
       "fichier": "Neon Room.sh",
       "image": "images/neon-room.png",
       "cadrage": 0,
       "court": "Thème au néon violet",
       "texte": "Un thème au néon : la machine choisie dans l'enseigne, la place libre sur la carte SD, et un boîtier RADIO qui lance RADIOS 80.",
-      "infos": "12534 Ko  ·  Écrans 16/9, 5/4 et 4/3",
+      "infos": "12537 Ko  ·  Écrans 16/9, 5/4 et 4/3",
       "suite": "Choisis-le dans Start > Réglages interface utilisateur > Thème.",
       "direct": true,
       "attente": "Installation du thème…",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Plus léger : 17 Mo de mémoire en moins, et il dort pendant les jeux.",
         "Fonctionne en entier sur les versions d'avant Batocera 38.",
         "Le boîtier RADIO répond tout de suite après une installation.",
         "Le boîtier RADIO se choisit comme une console, avec la croix vers le bas."
       ],
-      "taille": 12834610,
-      "empreinte": "56024309051bd4b978c35b4c68b4bad670c6574ab8075d88f133e681379a06d7",
+      "taille": 12838194,
+      "empreinte": "b56b751ae945117c429b8960a8866ec740cd880cf8f1c10c88edb46713ea24d3",
       "morceaux": 5,
-      "compteur": "3.1/Neon-Room.bin",
-      "compteur_empreinte": "9807fd4c44d51165156652f8277cd41f4464e1ef6a897bd73b4954bd4996c721"
+      "compteur": "3.2/Neon-Room.bin",
+      "compteur_empreinte": "19934143b8b70af67aafdb1b5ba2e3ca5078254ae14058a556e3738bb06e9dc9",
+      "en": {
+        "nom": "Neon Room",
+        "court": "Purple neon theme",
+        "texte": "A neon theme: the chosen machine in the sign, the free space on the SD card, and a RADIO box that launches RADIOS 80.",
+        "infos": "12537 KB  ·  16:9, 5:4 and 4:3 screens",
+        "suite": "Choose it in Start > User interface settings > Theme set.",
+        "attente": "Installing the theme…",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Lighter: uses 17 MB less memory, and sleeps while you play.",
+          "Works fully on versions before Batocera 38.",
+          "The RADIO box responds straight after an installation.",
+          "The RADIO box is chosen like a system, with d-pad down."
+        ]
+      }
     },
     {
       "id": "jeux-pc",
       "nom": "Jeux PC",
-      "version": "1.6",
+      "version": "1.7",
       "fichier": "Jeux PC.sh",
       "image": "images/jeux-pc.png",
       "cadrage": 0,
       "court": "Installer les jeux Windows",
       "texte": "Installe tes jeux Windows depuis un installateur, un CD, une archive ou un dossier, trouve le bon programme et ajoute ce qui manque.",
-      "infos": "349 Ko  ·  PC, jeux non fournis",
+      "infos": "357 Ko  ·  PC, jeux non fournis",
       "suite": "Copie tes jeux dans « windows_installers » ou branche un disque USB, puis ouvre-le.",
       "pc64": true,
       "mini": 30,
       "desc": "Installe tes jeux Windows depuis un installateur, une image de CD, une archive ou un dossier : le programme à lancer, les réglages et les composants Windows sont trouvés tout seuls. Copie tes jeux dans le dossier windows_installers, ou branche un disque USB.",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Nouveau : les jeux qui ignoraient une manette peu connue ou un joystick d'arcade les reconnaissent, avec un réglage par jeu.",
         "Fichiers .exe, .msi, .iso, .zip, .7z, .rar et dossiers de jeux, copiés sur Batocera ou sur un disque USB.",
@@ -264,24 +429,45 @@
         "Passe toute seule la fenêtre « Play! » des jeux Unity anciens, et donne le nom du jeu à ton écran DMD.",
         "Aucun jeu n'est fourni."
       ],
-      "taille": 357450,
-      "empreinte": "39264115775f9dd8ea8b2afe25069f72ede4dd7ad65041de565dff813f7e1bbe",
-      "compteur": "3.1/Jeux-PC.sh",
-      "compteur_empreinte": "39264115775f9dd8ea8b2afe25069f72ede4dd7ad65041de565dff813f7e1bbe"
+      "taille": 365860,
+      "empreinte": "a9d9e427c095a8a056128cebe5e4b460497482d24c1f0dd2e295e5ce777d53a1",
+      "compteur": "3.2/Jeux-PC.sh",
+      "compteur_empreinte": "a9d9e427c095a8a056128cebe5e4b460497482d24c1f0dd2e295e5ce777d53a1",
+      "en": {
+        "nom": "PC Games",
+        "court": "Install Windows games",
+        "texte": "Installs your Windows games from an installer, a CD, an archive or a folder, finds the right program and adds what is missing.",
+        "infos": "357 KB  ·  PC, games not included",
+        "suite": "Copy your games into \"windows_installers\" or plug in a USB drive, then open it.",
+        "desc": "Installs your Windows games from an installer, a CD image, an archive or a folder: the program to launch, the settings and the Windows components are found automatically. Copy your games into the windows_installers folder, or plug in a USB drive.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Games that ignored a little-known controller or an arcade joystick now recognise them, with a setting for each game.",
+          ".exe, .msi, .iso, .zip, .7z, .rar files and game folders, copied to Batocera or on a USB drive.",
+          "Automatic installation when possible. Otherwise, the controller acts as a mouse.",
+          "Finds the program that launches the game, and repairs Windows games that do not start because it is unknown.",
+          "Installs Visual C++, DirectX, OpenAL and PhysX if the game needs them, from the official sites.",
+          "Hotkey + Start closes every Windows game, even those that ignored it, and the Batocera menu no longer restarts afterwards.",
+          "Gets past the \"Play!\" window of older Unity games by itself, and sends the game’s name to your DMD display.",
+          "No game is provided."
+        ]
+      }
     },
     {
       "id": "test-config-manettes",
       "nom": "Test et config manettes",
-      "version": "1.2",
+      "version": "1.3",
       "fichier": "Test et config manettes.sh",
       "image": "images/test-config-manettes.png",
       "cadrage": 0,
       "court": "Manettes et panels d'arcade",
       "texte": "Vérifie chaque bouton, stick et levier, repère ce qui ne va pas, et dit à Batocera quel bouton fait quoi. Manettes et panels de 1 à 4 joueurs.",
-      "infos": "94 Ko  ·  Manettes et bornes",
+      "infos": "102 Ko  ·  Manettes et bornes",
       "suite": "Commence par « Tester », puis « Configurer les boutons » si besoin.",
       "desc": "Vérifie chaque bouton, stick et levier, repère ce qui ne va pas, et dit à Batocera quel bouton fait quoi. Conseil : mets Hotkey sur Select ou un bouton à part, jamais sur Start. En jeu, Hotkey + Start quitte, Hotkey + B ouvre le menu, Hotkey + Y sauvegarde, Hotkey + X recharge.",
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Fin de la configuration en deux temps : tu essaies, puis tu choisis. Les boutons n'agissent plus des deux côtés.",
         "Test : stick qui dérive, bouton coincé ou double, levier collé, commande qui se débranche.",
@@ -290,35 +476,69 @@
         "Une page de conseils et de raccourcis.",
         "Rien n'est enregistré sans vérification, et « Remettre comme avant » annule tout."
       ],
-      "taille": 96043,
-      "empreinte": "2faaf3edd80f34e184959a93bde4fb5fd2a7aa10ff8e98a3d234058f09364532",
-      "compteur": "3.1/Test-et-config-manettes.sh",
-      "compteur_empreinte": "2faaf3edd80f34e184959a93bde4fb5fd2a7aa10ff8e98a3d234058f09364532",
-      "carte": "Test manettes"
+      "taille": 104395,
+      "empreinte": "51f46bccfffe246e58518e5851fccfc4ab33ff5bc4f25861ab415b381d0952f3",
+      "compteur": "3.2/Test-et-config-manettes.sh",
+      "compteur_empreinte": "51f46bccfffe246e58518e5851fccfc4ab33ff5bc4f25861ab415b381d0952f3",
+      "carte": "Test manettes",
+      "en": {
+        "nom": "Controller Test and Setup",
+        "carte": "Controller Test",
+        "court": "Controllers and arcade panels",
+        "texte": "Checks every button, stick and joystick, spots what is wrong, and tells Batocera which button does what. Controllers and panels for 1 to 4 players.",
+        "infos": "102 KB  ·  Controllers and cabinets",
+        "suite": "Start with \"Test\", then \"Set up the buttons\" if needed.",
+        "desc": "Checks every button, stick and joystick, spots what is wrong, and tells Batocera which button does what. Tip: put Hotkey on Select or a separate button, never on Start. In game, Hotkey + Start quits, Hotkey + B opens the menu, Hotkey + Y saves, Hotkey + X loads.",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Setup ends in two steps: you try, then you choose. Buttons no longer act on both sides.",
+          "Test: drifting stick, stuck or double-pressing button, stuck joystick, control that disconnects.",
+          "Button-by-button setup; skip what is missing by holding a button.",
+          "Arcade panel: 1 to 4 players, 4 to 8 buttons, Start, Select and Hotkey, plus extra controllers.",
+          "A page of tips and shortcuts.",
+          "Nothing is saved without checking, and \"Put it back as it was\" undoes everything."
+        ]
+      }
     },
     {
       "id": "ajout-manettes-switch",
       "nom": "Ajout manettes Switch",
-      "version": "1.2",
+      "version": "1.3",
       "fichier": "Ajout manettes Switch.sh",
       "image": "images/ajout-manettes-switch.png",
       "cadrage": 0,
       "court": "Manettes Switch en Bluetooth",
       "texte": "Appaire les manettes Nintendo Switch, officielles ou compatibles, que Batocera ne trouve pas ou perd aussitôt.",
-      "infos": "43 Ko  ·  Bluetooth nécessaire",
+      "infos": "50 Ko  ·  Bluetooth nécessaire",
       "suite": "Ouvre-le pour ajouter une manette.",
       "direct": true,
       "attente": "Installation…",
       "mini": 38,
       "notes": [
+        "Nouveau : en français ou en anglais. La langue suit Batocera, ou le bouton FR / EN de la Toolbox.",
         "Écrans refaits dans le style de la Toolbox : coucher de soleil, icône en pixels et boutons dessinés.",
         "Accepte aussi les manettes qui se présentent comme une manette PS4 (Wireless Controller)."
       ],
-      "taille": 44516,
-      "empreinte": "f68c7b9dd0b0ae660d20541c6341dd3cecac5c5d695fb64da50c9465b4342533",
-      "compteur": "3.1/Ajout-manettes-Switch.sh",
-      "compteur_empreinte": "f68c7b9dd0b0ae660d20541c6341dd3cecac5c5d695fb64da50c9465b4342533",
-      "carte": "Manettes Switch"
+      "taille": 51312,
+      "empreinte": "b6965ce01a81bd0b95b25a0c20e4ff1213fe4f7e1b4d25958e98ffe2601740bf",
+      "compteur": "3.2/Ajout-manettes-Switch.sh",
+      "compteur_empreinte": "b6965ce01a81bd0b95b25a0c20e4ff1213fe4f7e1b4d25958e98ffe2601740bf",
+      "carte": "Manettes Switch",
+      "en": {
+        "nom": "Add Switch Controllers",
+        "carte": "Switch Pads",
+        "court": "Switch controllers over Bluetooth",
+        "texte": "Pairs Nintendo Switch controllers, official or compatible, that Batocera cannot find or loses straight away.",
+        "infos": "50 KB  ·  Bluetooth required",
+        "suite": "Open it to add a controller.",
+        "attente": "Installing…",
+        "notes": [
+          "New: in French or English. The language follows Batocera, or the FR / EN button in the Toolbox.",
+          "Screens redrawn in the Toolbox style: sunset, pixel icon and drawn buttons.",
+          "Also accepts controllers that identify themselves as a PS4 controller (Wireless Controller)."
+        ]
+      }
     }
   ]
 }

@@ -20,7 +20,7 @@ Sans terminal : télécharge `Toolbox.sh`, dépose-le dans `\\BATOCERA\share\rom
 
 ## Dans la Toolbox
 
-Gauche et droite : choisir un outil. Croix vers le haut : ses boutons (ouvrir, réinstaller, installer). Start : installer tout ce qui est coché. Bouton du haut : les nouveautés. « Tout installer » et le réglage de l'effet VHS (fort, léger ou coupé) sont au bout de la liste.
+Gauche et droite : choisir un outil. Croix vers le haut : ses boutons (ouvrir, réinstaller, installer). Start : installer tout ce qui est coché. Bouton du haut : les nouveautés. « Tout installer » et le réglage de l'effet VHS (fort, léger ou coupé) sont au bout de la liste. Le bouton **FR / EN**, en haut à droite (bouton de gauche de la manette), change la langue de la Toolbox et de tous ses outils.
 
 ## Les outils
 

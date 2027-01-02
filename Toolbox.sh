@@ -1,5 +1,5 @@
 #!/bin/bash
-# Toolbox LE CED pour Batocera 3.0 (Modif 100) - installe des outils pour Batocera, a la manette
+# Toolbox LE CED pour Batocera 3.1 (Modif 102) - installe des outils pour Batocera, a la manette
 # A deposer dans /userdata/roms/ports (partage reseau : share\roms\ports), puis a lancer depuis "Ports".
 export DISPLAY="${DISPLAY:-:0}"
 D=/userdata/system/toolbox-ced; mkdir -p "$D"
@@ -7,16 +7,44 @@ N=$(awk '/^#__PYTHON__$/{print NR+1; exit}' "$0")
 tail -n "+$N" "$0" > "$D/toolbox.py.tmp" && mv "$D/toolbox.py.tmp" "$D/toolbox.py"
 exec python3 "$D/toolbox.py" > "$D/journal.log" 2>&1
 #__PYTHON__
-# Toolbox LE CED pour Batocera - Modif 100 : installe et met a jour les outils publies sur GitHub
-import hashlib, json, os, re, shutil, signal, subprocess, threading, time, urllib.request
+# Toolbox LE CED pour Batocera - Modif 102 : installe et met a jour les outils publies sur GitHub
+def _langue():
+    """choix fait dans la Toolbox LE CED, sinon langue de Batocera"""
+    import os, re
+    R = os.environ.get('T_RACINE', '/userdata'); L = os.environ.get('T_LANG', '')
+    for p, m in () if L else ((os.path.dirname(os.path.abspath(__file__)) + '/langue', r'(\w\w)'), (R + '/system/toolbox-ced/langue', r'(\w\w)'), (R + '/system/batocera.conf', r'(?m)^\s*system\.language\s*=\s*(\w\w)'), (R + '/system/configs/emulationstation/es_settings.cfg', r'name="Language" value="(\w\w)')):
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f: L = re.search(m, f.read())[1]; break
+        except (OSError, TypeError): pass
+    return 'fr' if L.lower().startswith('fr') else 'en'
+
+
+if 'LANGUE' not in globals():
+    LANGUE = _langue(); _DICO = {}
+    if LANGUE == 'en':   # les textes du programme sont remplaces par les anglais avant de le lancer
+        import ast, base64, json, sys, zlib
+        _DICO = json.loads(zlib.decompress(base64.b85decode('c-oCvO>Y~?5&bI-0fG`h9yp622y~-JTB}`}bR^0P1AA%CG|65yrzhP#l!YLGug*WnEvIC)0dfkELvH3j*<X@Z)jc1iq-YJ>81_d^SJkUmujfxkgR-oRaz|%JLs{m^9GxCrsbFgwIhXk@e*dA?A@CA<!obj$L6>#hm7Zze?m>Ak?|FRg?uA@QU1H+BG`eV3FSXl{jkVQY^Vr&2Py1)J#?KGR<9TXJJWnkiFH0Y!iDyjD@nyO<aiw%SHQGJ+{@hL3&CTkq<G0Q#MMs+}x6vgpd!tM3*BE=}?85AR+$aq4v)Z&PcMljG*^<sXaBlZg;F0TKt4bB^ARDAXHn)4Iq?19jPZug6U@PI2Ebb4cfBy9M!xc1idh}M77*r|V&a!8xN5_TmwG+n$Ch%;R^oU^}hdm8@9`^0ggx*wm<+c`Qam7ukK2|CZ3dV5avu78(Cl|YZ#2T9^Y{}N%wA-6zFS6e(#f7EA^3yqwy>7=|H)Dl(Yon)c)9-K7?{De%+}1&CrC4Z1fgTtmR@N5HOm6dagr?4KMT7%S6uXCZ?gnUXXD3P&+W)auLir#n1B_*~f6e2!LVK~SjmZek&gzeFFORSm^yeJLZ7GUcEF`i}i!oA%8o{z{tcbm3FbX3<(aPQDd@U<1bWJUeURAPS`zV&QF9f?0i#pJD>&U!vXTmFk1o4t9y;_I<3ZI|hFkICypZJAi{_?{;d#3g<Q@PbE85B@ETsynb^@f=tK8l62cb*Zy`)qa(8&!q~`pcj;E#}3S{|Lb#!O3?2sJjsqt~h@E6)+nsqFs58mATSe!1;-_#B_C4JMy)(^;Q`{1gB$}q7q9ug|ZdK`fw(KyQi{c){A9(X~a?jVRb3q4aM(%3up$4t5KqS?6D|M)JN?R+6vLH5L%I|AY=u4P}&gm1~BppM#vn{S1MH~1U>+fhrtqsRajwzV54G*{D(C*6>6(<MWB6SWT@mVqgxZL)LV(V%*0!TW1h=kbLFJi{Z0IU!_fPi9d|OCUfQ}WGI3KCaHZXm^<4i7RV<8NIF(#_+V`fe9(h47da`m(JhpU7317*0{`u|!Xh5a7m10Z)xKG$VMd{XFW5`o>>!5th;K<&U#>#@S_EZQ@W59yE#o@i$!Zp*k0A@oRiW8aVyB|HpiQ==a7nyj!dvJQGmAIs$1bJt%!&1<|>-oA{I$SF-&OODZSq!dfu*Kxk0YpY@fFXVgz-4M|yN4&<DDc-{y+O2M2C{xl<+e5jCvnl*QN>Hg5wa`}vM{91BoG|0BR{mjAzT4f6*lGI<Wj{fBc#o0q_ka4k+xP?Q)E$NcnhqM6Lw`|!mjT<6+E4x89a>&1`%i_47ow**7;fkL41Ohvs8H8=3$jyw9qRIJkH^T4qxx35JBVse54aUo6lz3%jx{`Pqanx<-dn@$4xt#f%WgfRNo)%mzux{nibria*4dz6<Som2c27M7WN~XmW$oLHZd?%TFq3qg~&i|<SNFiO#~^4nrntNU~d%FD+BXzkIuY;fTZ%n>W-akX-M6?)o2KbK&ZVkQKX=^;AN#3IuH`if9kd%TOw`4aOe~pZCbKw<2^5gLmPueNBs6|K=PPS6a;CntS3GRha3D$u7Jg;qX%ugn2g16JUXQ*ym1qiTGokG&v>obbI&{zcMu4TKNWX6tRr6XR@=o2fF=>L78{GmP!Hi3X03ujWhe>9phnpiZ5pFO@%oar;&)P$kc`8qcjx(3qH=ZxKK8vLNm!x8tF)FvSk()obJnJrNctWXQAivJy2#*P%c)sYTnSSI7mouQ#FH47ZBeQ+(OwRab0Ni2-E~IxF%#>aVFMd`1ux`QmP~QL0BRdM8f-9l!P~CbV+9-pT~KijREfSB!6S5txX#iALA`<(+^n`%Qxk@-nlcM_vvhZ$O~9oG6W*<n3QckFxOc3w1n-b844F89Y9=~hG59b0!2g^(9Y}LPdRxzcZB%vQn>#E}Nm`GhK4oo6%UJ!ycAJSelG}aT1<(j<j6m|(4GK1AXGWxCNyeTfMP$@6U@vieT?ubDiR-Bw!tc=Jjxl<&dk9h|nm3lbCsjsxyk(Y+W85VoesLf~vWQN#4T10*dwm>E(wyoR^85$nwq*;^l_6~(qnF&HPXl4FBMsl0Ixb1Y*KkO`rk(iJaq;Ue{_!WZTUoB+b(No*!|3Ps_4e{Y5Ct{ohAYzQB$5snlZzce(xs*DGv2U&YiWNo)9h0#a{}v?y4u?tk=&!rxY8y(#tZYo1*p$_=#2~O3f7`612wLPHhH+$`_S+f!<ycch&g9OM<^PWxJ65#8DHN!6-M(U4459t;7u7rUxvsA-_+FHK#SCLA|*`NX0MlG8I5(FlZtY1Ek<K;eR(k*OsFPj&2#H*?-rg$TGn|iHWgP>Y{#jzn8A1drl{432y<(8pfr~dVC^n0shlK3<Ni_`Mk$K1g?zlp7agi`Dfa39Z|ht)^Hsc8GcycN#@BQ4?rQg!IR$t;7=38J?WA6n8esa;Ly!nvTcpJhZFDK2%dc_;eFVs@b9$xrIkDvxLrg2oiS9)+i|p4FXuK*darHc)%@hl4bb-&&H_|cAe0=rxa=QCWL7h#<{9&eT#okh0s5y~lllV5XvJU;~opk|xcr_SZ&aTDpUlWCVQ{O7;{<OuY*nLTHo{DXh32>0OBh=(+NDb}-*AgL9NY>wvZPTX4_*!nc-JpvA0m8F>May3U8g#K!5`FfL{DuJF_b@?Cujhlwgq=*!<55&USL64y%PR`$cs#lm12LJ+zKv5(QMaNgzA~ZEz`+qDL>0%rM;6D8AYrIP#fJ!D4P7tL8f^b^5qX+ck>|%zk9G`uuL9vQd+J@HWA0c9y*Cr!(p=j6@*#e~8Cv2Zjn)_?iC?p@sUSaU=0u0L&>DQk&<;F_4A4(B#|rNYhccp*bKt#n4o@n~QYRHa2I)sw+t`@&4Jn``F?{-_$HO4_R&UH_H*+yMxtWUL?B*SHfXPG*=3+J-j$?};C9#k2HYWa{7gG1QKSb#Bjc~kNV*mTEudx;X3x(f#h)R0p=qsu*4cEap@A;;;r>rx9i~a&S!;=O@JEPlx@ETF;Zgv&K$)W20`O{x1v=t0HkPm%zAlXnm6fbTS$}I5#10|!E(WBOw53XLVOq7aOyU!Ps!Nr*FhU5ACa(WRz4X+FosE}wo_-4b`z9I5Wo}@(Z&2LKIbYvYDOw}C^b};P2?U4r9Z~vV!a1L$!4&=rzmg<fI3LQ~%Q=$jSnqnf;M<vtUp8bg>{n^9{o4czrL}w$9o1C8tM-+_?T_?e@lsayYYNI%%I$`crhEs&7K9;$yZa%{;Nl=b8BK`k#Z-n(3{kkKGA5?_iQ)2j;cO6KWCttvgAo4{cs{uc_q}uOe-M5F>X?WImpS#-0_%)A}$!xi#1OO+T$O(Otq{|SfoWI*U%eSUp%kTB@qd)%-pkS`Z')))
+        class _Traduire(ast.NodeTransformer):
+            def visit_Constant(s, n):
+                if type(n.value) is str: n.value = _DICO.get(n.value, n.value)
+                return n
+        if __name__ == '__main__':
+            with open(__file__, encoding='utf-8') as _f: _a = ast.parse(_f.read())
+            exec(compile(_Traduire().visit(_a), __file__, 'exec')); sys.exit()
+
+
+def mot(t): return _DICO.get(t, t)   # textes lus dans un fichier
+
+
+import hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time, urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
-VERSION = '3.0'
+VERSION = '3.1'
 E = os.environ.get
 BASE = E('TOOLBOX_BASE', 'https://raw.githubusercontent.com/batobox80/toolbox-ced/main')
 SORTIES = E('TOOLBOX_SORTIES', '' if E('TOOLBOX_BASE') else 'https://github.com/batobox80/toolbox-ced/releases/download')   # GitHub y compte les telechargements, sans rien savoir des gens
 RACINE = E('T_RACINE', '/userdata'); PORTS = RACINE + '/roms/ports'; D = RACINE + '/system/toolbox-ced'
-MOI = 'Toolbox LE CED.sh'; PROGRES = E('T_PROG', '/tmp/ipixel-dmd.progres'); PANNEAU = RACINE + '/system/ipixel-dmd'
+CHOIX_LANGUE = D + '/langue'; MOI = 'Toolbox LE CED.sh'; PROGRES = E('T_PROG', '/tmp/ipixel-dmd.progres'); PANNEAU = RACINE + '/system/ipixel-dmd'
 ETAPE = E('T_ETAPE', '/tmp/toolbox-ced.etape'); RESTE = D + '/a-terminer.json'   # ce que dit l'outil pendant son installation ; outils poses mais pas finis
 
 
@@ -89,6 +117,7 @@ VERSION_BAT = version_batocera()
 def lire_catalogue():
     c = json.loads(telecharger('catalogue.json', maxi=1 << 20)); L = []
     for o in [{**c['toolbox'], 'moi': True}] + c['outils']:
+        if LANGUE != 'fr': o.update({k: v for k, v in o.get('en', {}).items() if k in ('nom', 'notes', 'court', 'texte', 'infos', 'suite', 'attente', 'carte', 'desc')})
         if os.path.basename(o['fichier']) != o['fichier'] or not o['fichier'].endswith('.sh') or len(o['empreinte']) != 64 or not re.fullmatch(r'[\w-]+', o['id']): raise Souci('Le catalogue de la Toolbox est abîmé.')
         o['cible'] = PORTS + '/' + (MOI if o.get('moi') else o['fichier'])
         o['non'] = 'PC 64 bits seulement' if o.get('pc64') and os.uname().machine != 'x86_64' else 'Batocera %d ou plus' % o['mini'] if 0 < VERSION_BAT < o.get('mini', 0) else ''
@@ -337,14 +366,14 @@ class Manettes:
     """manettes et clavier -> 'haut', 'bas', 'gauche', 'droite', 'ok', 'retour', 'start', 'plus'.
     Les boutons viennent des reglages de manette de Batocera ; une direction gardee appuyee se repete."""
     FICHIERS = ('/userdata/system/configs/emulationstation/es_input.cfg', '/usr/share/emulationstation/es_input.cfg')
-    NOMS = {'up': 'haut', 'down': 'bas', 'left': 'gauche', 'right': 'droite', 'start': 'start', 'x': 'plus', 'y': 'plus'}
+    NOMS = {'up': 'haut', 'down': 'bas', 'left': 'gauche', 'right': 'droite', 'start': 'start', 'x': 'plus', 'y': 'langue'}
 
     def __init__(s, pg):
         s.pg = pg; s.j = {}; s.axe = {}; s.tenu = None; s.quand = 0; s.vu = {}; s.inverse = False
         try:
             with open('/userdata/system/configs/emulationstation/es_settings.cfg', encoding='utf-8', errors='replace') as f: s.inverse = bool(re.search(r'name="InvertButtons"\s+value="true"', f.read()))
         except OSError: pass
-        s.touches = {pg.K_UP: 'haut', pg.K_DOWN: 'bas', pg.K_LEFT: 'gauche', pg.K_RIGHT: 'droite', pg.K_RETURN: 'ok', pg.K_KP_ENTER: 'ok', pg.K_SPACE: 'ok', pg.K_ESCAPE: 'retour', pg.K_BACKSPACE: 'retour', pg.K_F5: 'start', pg.K_TAB: 'plus'}
+        s.touches = {pg.K_UP: 'haut', pg.K_DOWN: 'bas', pg.K_LEFT: 'gauche', pg.K_RIGHT: 'droite', pg.K_RETURN: 'ok', pg.K_KP_ENTER: 'ok', pg.K_SPACE: 'ok', pg.K_ESCAPE: 'retour', pg.K_BACKSPACE: 'retour', pg.K_F5: 'start', pg.K_TAB: 'plus', pg.K_l: 'langue'}
 
     def boutons(s, guid, nom):
         """numero de bouton -> action, d'apres Batocera ; a defaut les deux premiers boutons"""
@@ -356,7 +385,7 @@ class Manettes:
             if c is None: continue
             B = {int(i.get('id')): N[i.get('name')] for i in c.findall('input') if i.get('type') == 'button' and i.get('name') in N and (i.get('id') or '').isdigit()}
             if 'ok' in B.values(): return B
-        return {1: 'ok', 0: 'retour', 2: 'plus', 3: 'plus'} if s.inverse else {0: 'ok', 1: 'retour', 2: 'plus', 3: 'plus'}
+        return {1: 'ok', 0: 'retour', 2: 'langue', 3: 'plus'} if s.inverse else {0: 'ok', 1: 'retour', 2: 'langue', 3: 'plus'}
 
     def lire(s, e):
         """action demandee par cet evenement, ou None"""
@@ -368,7 +397,7 @@ class Manettes:
             a = s.touches.get(e.key); d = 'k'
             if e.type == pg.KEYUP: s.lacher(a); return None
         elif e.type in (pg.JOYBUTTONDOWN, pg.JOYBUTTONUP):
-            a = s.j.get(getattr(e, 'instance_id', None), (0, {0: 'ok', 1: 'retour', 2: 'plus', 3: 'plus'}))[1].get(e.button)
+            a = s.j.get(getattr(e, 'instance_id', None), (0, {0: 'ok', 1: 'retour', 2: 'langue', 3: 'plus'}))[1].get(e.button)
             if e.type == pg.JOYBUTTONUP: s.lacher(a); return None
         elif e.type == pg.JOYHATMOTION:
             x, y = e.value; a = 'haut' if y > 0 else 'bas' if y < 0 else 'droite' if x > 0 else 'gauche' if x < 0 else None
@@ -397,7 +426,7 @@ class Manettes:
 class App:
     def __init__(self):
         os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
-        self.go = True; self.err = ''; self.sel = self.bout = self.haut = 0; self.bas = False; self.O = []; self.v = []; self.coches = set(); self.img = {}; self.vues = {}; self.change = False; self.saut = 0; self.lent = .02; self.mesure = time.time() + 2; self.voulu = self.effet = self.lire_effet(); self.ouvrir()
+        self.go = True; self.err = ''; self.sel = self.bout = self.haut = 0; self.bas = self.tete = False; self.O = []; self.v = []; self.coches = set(); self.img = {}; self.vues = {}; self.change = False; self.saut = 0; self.lent = .02; self.mesure = time.time() + 2; self.voulu = self.effet = self.lire_effet(); self.ouvrir()
         self.charger()
 
     def ouvrir(self):
@@ -424,6 +453,12 @@ class App:
         try: os.makedirs(D, exist_ok=True); poser(REGLAGES, json.dumps({'effet': self.voulu}).encode()); os.chmod(REGLAGES, 0o644)
         except OSError as e: print(repr(e), flush=True)
 
+    def changer_langue(self):
+        """FR ou EN, pour la Toolbox et pour tous les outils ; la Toolbox se rouvre aussitot"""
+        try: os.makedirs(D, exist_ok=True); poser(CHOIX_LANGUE, (b'en' if LANGUE == 'fr' else b'fr')); os.chmod(CHOIX_LANGUE, 0o644)
+        except OSError as e: print(repr(e), flush=True); self.err = 'Écriture impossible : %s' % (e.strerror or e); return
+        self.relangue = True; self.go = False
+
     def images(self):
         """cache d'images : une par version d'outil"""
         os.makedirs(D + '/images', exist_ok=True)
@@ -447,6 +482,8 @@ class App:
             self.O = self.res; self.v = [etat(o) for o in self.O]; self.coches = self.a_jour(); self.vue = 'liste'; self.sel = 0; self.bas = False
             threading.Thread(target=self.images, daemon=True).start()
             if self.neuf(): self.sel = len(self.O)   # « Tout installer » deja choisi
+            s = os.environ.pop('T_SEL', '')   # la langue vient de changer : meme carte, meme bouton
+            if s.isdigit(): self.sel = min(int(s), len(self.O) + 1); self.tete = True
         self.res = None
 
     # ----- installation
@@ -542,6 +579,9 @@ class App:
     def finir(self): self.v = [etat(o) for o in self.O]; self.coches = self.a_jour(); self.vue = 'liste'; self.err = ''
 
     def action(self, a):
+        if a == 'langue':
+            if self.vue in ('liste', 'panne'): self.changer_langue()
+            return
         if self.vue == 'attente': self.go = self.go and a != 'retour'; return
         if self.vue == 'panne':
             if a == 'retour': self.go = False
@@ -562,8 +602,9 @@ class App:
             if a == 'retour': self.go = False
             elif a == 'plus': self.vue = 'notes' if self.sel < len(self.O) else 'liste'
             elif a == 'start': self.installer()
-            elif a == 'haut': self.bas = True; self.bout = 0
-            elif a == 'bas': self.bas = False
+            elif a == 'haut': self.tete = self.bas or self.tete; self.bas = not self.tete; self.bout = 0
+            elif a == 'bas': self.bas = self.tete; self.tete = False; self.bout = 0
+            elif self.tete: self.changer_langue() if a == 'ok' or a == ('droite' if LANGUE == 'fr' else 'gauche') else None
             elif a in ('gauche', 'droite'):
                 q = 1 if a == 'droite' else -1
                 if self.bas: self.bout = (self.bout + q) % len(B)
@@ -603,10 +644,18 @@ class App:
 
     def entete(self, n, N, infos):
         c = self.c; y = c.px(34); r = c.pix('TOOLBOX', c.m, y, 28, BLANC); c.pix('LE CED', r.right + c.px(14), y, 28, ROSE); x = c.w - c.m
+        if self.vue in ('liste', 'panne'): x = self.langues(x, y) - c.px(26)
         for t, k in reversed(infos): r = c.txt(t, x, y + c.px(4), 20, k, droite=True); x = r.left - c.px(26)
         if N:
             t = 'PLAY %02d/%02d' % (n, N); w = c.police(24, 1).size(t)[0]; X = c.w // 2 - w // 2
             if X + w < x and X > c.px(400): h = c.px(10); z = y + c.px(18); self.pg.draw.polygon(c.s, BLANC, [(X - c.px(26), z - h), (X - c.px(12), z), (X - c.px(26), z + h)]); c.pix(t, X - c.px(2), y + c.px(2), 24, (38, 150, 170)); c.pix(t, X + c.px(2), y + c.px(2), 24, (190, 62, 136)); c.pix(t, X, y + c.px(2), 24, BLANC)
+
+    def langues(self, x, y):
+        """FR EN en haut a droite, la langue en service est allumee"""
+        c, pg = self.c, self.pg; w, h = c.px(46), c.px(32); g = x - 2 * w
+        for i, l in enumerate(('fr', 'en')):
+            on = l == LANGUE; r = (g + i * w, y, w, h); pg.draw.rect(c.s, ROSE if on else NUIT, r); c.txt(l.upper(), g + i * w + w // 2, y + (h - c.police(18).get_linesize()) // 2, 18, FOND if on else PALE, centre=True)
+        pg.draw.rect(c.s, BLANC if self.tete else ROSE, (g, y, 2 * w, h), c.px(3)); return g
 
     def heros(self, ico, tag, kt, titre, texte, detail='', B=(), sel=-1, barre=None):
         """a gauche l'outil choisi, a droite son icone devant le soleil"""
@@ -633,7 +682,7 @@ class App:
             x = c.txt(t, x, y + (c.px(24) - c.police(17).get_linesize()) // 2, 17).right + c.px(24)
 
     def dessiner(self):
-        c = self.c; k = (self.vue, self.sel, self.bas, self.bout, tuple(sorted(self.coches)), tuple(self.v), self.err, getattr(self, 'sel_fin', 0), self.effet)
+        c = self.c; k = (self.vue, self.sel, self.bas, self.bout, tuple(sorted(self.coches)), tuple(self.v), self.err, getattr(self, 'sel_fin', 0), self.effet, self.tete)
         if self.vue == 'install': k += (self.pct(), self.rang, self.dit, self.sorte, tuple(f[1] for f in self.file), int(time.time() * 3) if self.sorte != 'dl' else 0)
         if self.vue == 'attente': k += (int(time.time() * 4),)
         if self.vue == 'notes': k += (len(self.img),)
@@ -689,7 +738,7 @@ class App:
         else:
             o = self.O[self.sel]; neuf = self.v[self.sel] == 1 and o.get('notes'); t, k = self.etat_de(self.sel); self.heros(o['id'], t, k, o['nom'], ('Nouveau : ' + o['notes'][0].replace('Nouveau : ', '', 1)) if neuf else o['texte'], 'Version %s  ·  %s' % (o['version'], o['infos']), B, s)
         K = [(o['id'], self.carte(o), *self.etat_de(i)) for i, o in enumerate(self.O)] + [('tout', 'Tout installer', *(('%d mise%s à jour' % (m, 's' * (m > 1)), JAUNE) if m else ('%d outil%s' % (len(self.reste_a()), 's' * (len(self.reste_a()) > 1)), CYAN) if self.reste_a() else ('À jour', VERT))), ('vhs', 'Effet VHS', EFFETS[self.voulu], CYAN)]
-        self.cartes(K, self.sel, not self.bas); self.aide((('croix', 'Choisir'), ('bas', 'Valider' if self.bas or self.sel >= n or self.v[self.sel] in (2, 3) else 'Décocher' if self.sel in self.coches else 'Cocher'), ('haut', 'Nouveautés'), ('droite', 'Quitter')) + ((('start', 'Installer (%d)' % len(self.coches)),) if self.coches else ()))
+        self.cartes(K, self.sel, not self.bas and not self.tete); self.aide((('croix', 'Choisir'), ('bas', 'Changer' if self.tete else 'Valider' if self.bas or self.sel >= n or self.v[self.sel] in (2, 3) else 'Décocher' if self.sel in self.coches else 'Cocher'), ('haut', 'Nouveautés'), ('gauche', 'Langue'), ('droite', 'Quitter')) + ((('start', 'Installer (%d)' % len(self.coches)),) if self.coches else ()))
 
     def carte(self, o): return o.get('carte') or o['nom']
     def suite(self, o): i = self.O.index(o); return 'La nouvelle version s\'ouvre.' if o.get('moi') else 'Ouvre-le pour terminer : il te dira ce qui manque.' if i in self.afaire and (i not in self.deja or o.get('direct')) else 'Ouvre-le pour terminer la mise à jour.' if i in self.afaire else 'Mis à jour, rien d\'autre à faire.' if i in self.deja else o['suite']
@@ -721,6 +770,7 @@ class App:
         h = self.pg.time.Clock()
         while self.go: self.tour(); h.tick(30)
         self.pg.quit()
+        if getattr(self, 'relangue', False): os.environ.pop('T_LANG', None); os.environ['T_SEL'] = str(self.sel); os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
         if getattr(self, 'relance', False): os.execv('/bin/bash', ['bash', PORTS + '/' + MOI])
         if self.change and not E('T_RACINE'): subprocess.Popen(['/bin/bash', '-c', RECHARGE], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         os._exit(0)
