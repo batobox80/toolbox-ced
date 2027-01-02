@@ -1,5 +1,7 @@
 # Toolbox LE CED
 
+*[English version](README.en.md)*
+
 Onze outils pour Batocera, à installer au choix, à la manette. Gratuits, non officiels, sans garantie. Testés sur PC avec Batocera 41 et 43.1, et sur Raspberry Pi 3 avec Batocera 35.
 
 ![La Toolbox](images/toolbox.png)
@@ -79,6 +81,10 @@ Pour l'enlever : `batocera-services disable manettes_switch`, puis `bluetoothctl
 iPixel DMD, RADIOS 80, Jukebox et Neon Room : ouvre l'outil, puis Désinstaller. Ensuite, supprime le fichier de l'outil dans `ports`.
 
 ## Crédits
+
+Merci à toute l'équipe de [**Batocera**](https://batocera.org) et à ses contributeurs : sans leur travail, rien de tout ça n'existerait.
+
+Merci à **foclabroc** et à **Timéo Cakovsky**, alias [**The Mini Cake TV**](https://theminicaketv.fr/), pour l'inspiration.
 
 - Radios GTA : [gtamusic.fun](https://gtamusic.fun), par shrikar, avec son accord.
 - WSQK : [wsqkfm.com](https://www.wsqkfm.com) et [wsqk.online](https://wsqk.online), stations de fans.
